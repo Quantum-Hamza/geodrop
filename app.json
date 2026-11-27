@@ -7,7 +7,7 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "package": "com.anonymous.geodrop",
+      "package": "com.geodrop.app",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -40,7 +40,20 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Geodrop uses your location to show nearby drops and prove you are at a drop when you claim it."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Geodrop uses the camera to take a proof photo when you claim a drop.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "geodrop",
     "slug": "geodrop",
