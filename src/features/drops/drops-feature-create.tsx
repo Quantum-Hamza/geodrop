@@ -8,7 +8,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { useCreateDrop } from '@/features/drops/data-access/use-drop-mutations'
 import { useLocation } from '@/features/drops/data-access/use-location'
 import { DROP_COLORS, DROP_EMOJIS, G, utf8Length } from '@/features/drops/ui/drop-theme'
-import { GoldButton } from '@/features/drops/ui/drops-ui-gold-button'
+import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 
 const RADII = [25, 50, 100, 250]
 const LIMITS = { hint: 100, message: 140, title: 32 }
@@ -44,7 +44,7 @@ export function DropsFeatureCreate() {
     return (
       <View style={{ backgroundColor: G.bg, flex: 1, gap: 16, justifyContent: 'center', padding: 24 }}>
         <Text style={{ color: G.textMuted, textAlign: 'center' }}>Connect a wallet to fund a drop.</Text>
-        <GoldButton icon="wallet" label="Connect Wallet" onPress={() => void wallet.connect()} />
+        <PrimaryButton icon="wallet" label="Connect Wallet" onPress={() => void wallet.connect()} />
       </View>
     )
   }
@@ -60,23 +60,21 @@ export function DropsFeatureCreate() {
         style={{
           alignItems: 'center',
           backgroundColor: theme.soft,
-          borderColor: theme.main,
-          borderRadius: 24,
-          borderWidth: 2,
+          borderColor: G.border,
+          borderRadius: 18,
+          borderWidth: 1,
           gap: 4,
           padding: 20,
         }}
       >
-        <Text style={{ color: theme.main, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 }}>
-          HOW HUNTERS WILL SEE IT
-        </Text>
-        <Text style={{ fontSize: 56 }}>{emoji}</Text>
-        <Text style={{ color: G.text, fontSize: 22, fontWeight: '900', textAlign: 'center' }}>
+        <Text style={{ color: G.textMuted, fontSize: 12, fontWeight: '500' }}>Preview</Text>
+        <Text style={{ fontSize: 44 }}>{emoji}</Text>
+        <Text style={{ color: G.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>
           {title.trim() || 'Name your drop'}
         </Text>
-        <Text style={{ color: theme.main, fontSize: 20, fontWeight: '800' }}>{Number.isFinite(sol) ? sol : 0} SOL</Text>
+        <Text style={{ color: G.textMuted, fontSize: 15 }}>{Number.isFinite(sol) ? sol : 0} SOL per person</Text>
         {hint.trim() ? (
-          <Text style={{ color: G.textMuted, fontStyle: 'italic', textAlign: 'center' }}>“{hint.trim()}”</Text>
+          <Text style={{ color: G.textMuted, textAlign: 'center' }}>Hint: {hint.trim()}</Text>
         ) : null}
       </View>
 
@@ -157,10 +155,10 @@ export function DropsFeatureCreate() {
 
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Field keyboardType="decimal-pad" label="SOL per hunter" onChangeText={setSolPerClaim} value={solPerClaim} />
+          <Field keyboardType="decimal-pad" label="SOL per person" onChangeText={setSolPerClaim} value={solPerClaim} />
         </View>
         <View style={{ flex: 1 }}>
-          <Field keyboardType="number-pad" label="Number of hunters" onChangeText={setMaxClaims} value={maxClaims} />
+          <Field keyboardType="number-pad" label="How many people" onChangeText={setMaxClaims} value={maxClaims} />
         </View>
       </View>
 
@@ -173,15 +171,15 @@ export function DropsFeatureCreate() {
               onPress={() => setRadius(r)}
               style={{
                 alignItems: 'center',
-                backgroundColor: radius === r ? G.gold : G.surface,
-                borderColor: radius === r ? G.gold : G.border,
+                backgroundColor: radius === r ? G.accent : G.surface,
+                borderColor: radius === r ? G.accent : G.border,
                 borderRadius: 14,
                 borderWidth: 1,
                 flex: 1,
                 paddingVertical: 12,
               }}
             >
-              <Text style={{ color: radius === r ? G.bg : G.text, fontWeight: radius === r ? '800' : '500' }}>{r} m</Text>
+              <Text style={{ color: radius === r ? G.onAccent : G.text, fontWeight: radius === r ? '700' : '500' }}>{r} m</Text>
             </Pressable>
           ))}
         </View>
@@ -189,7 +187,7 @@ export function DropsFeatureCreate() {
 
       <View style={{ backgroundColor: G.surface, borderColor: G.border, borderRadius: 20, borderWidth: 1, gap: 4, padding: 16 }}>
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
-          <Ionicons color={G.green} name="location" size={16} />
+          <Ionicons color={G.accent} name="location" size={16} />
           <Text style={{ color: G.textMuted, flex: 1 }}>
             {location.status === 'ready'
               ? `Hidden right where you stand (±${Math.round(location.coords.accuracy ?? 0)} m)`
@@ -197,10 +195,10 @@ export function DropsFeatureCreate() {
                 ? 'Location permission denied'
                 : 'Finding your position…'}
           </Text>
-          {location.status === 'loading' ? <ActivityIndicator color={G.gold} size="small" /> : null}
+          {location.status === 'loading' ? <ActivityIndicator color={G.accent} size="small" /> : null}
         </View>
         <Text style={{ color: G.textMuted, marginTop: 6 }}>You lock up</Text>
-        <Text style={{ color: G.gold, fontSize: 28, fontWeight: '900' }}>
+        <Text style={{ color: G.text, fontSize: 24, fontWeight: '700' }}>
           {Number.isFinite(total) ? +total.toFixed(9) : 0} SOL
         </Text>
         <Text style={{ color: G.textMuted, fontSize: 12 }}>
@@ -209,15 +207,15 @@ export function DropsFeatureCreate() {
       </View>
 
       {error ? (
-        <View style={{ backgroundColor: '#2A0A0A', borderColor: G.danger, borderRadius: 16, borderWidth: 1, padding: 14 }}>
+        <View style={{ backgroundColor: G.dangerSoft, borderColor: G.danger, borderRadius: 16, borderWidth: 1, padding: 14 }}>
           <Text style={{ color: '#FECACA' }}>{error}</Text>
         </View>
       ) : null}
 
-      <GoldButton
+      <PrimaryButton
         disabled={!valid || create.isPending}
         icon="sparkles"
-        label={create.isPending ? 'Waiting for wallet…' : 'Hide this drop'}
+        label={create.isPending ? 'Waiting for wallet…' : 'Hide drop'}
         onPress={async () => {
           if (location.status !== 'ready') return
           setError(null)

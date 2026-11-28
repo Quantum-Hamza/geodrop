@@ -91,6 +91,7 @@ export function useClaimDrop() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['drops'] })
       queryClient.invalidateQueries({ queryKey: ['claim'] })
+      queryClient.invalidateQueries({ queryKey: ['claims'] })
       queryClient.invalidateQueries({ queryKey: ['get-balance'] })
     },
   })

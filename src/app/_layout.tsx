@@ -6,7 +6,7 @@ import { AppProviders } from '@/features/core/data-access/app-providers'
 import { G } from '@/features/drops/ui/drop-theme'
 import { setTheme } from '@/features/shell/data-access/use-theme'
 
-// Geodrop is designed dark-first (night-time treasure hunt).
+// Geodrop is designed dark-first.
 setTheme('dark')
 
 export const unstable_settings = { initialRouteName: 'radar' }
@@ -26,51 +26,44 @@ function AppTabs() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: G.bg },
-        tabBarActiveTintColor: G.gold,
+        tabBarActiveTintColor: G.text,
         tabBarHideOnKeyboard: true,
         tabBarInactiveTintColor: G.textMuted,
-        tabBarStyle: {
-          backgroundColor: G.bg,
-          borderTopColor: G.border,
-        },
+        tabBarStyle: { backgroundColor: G.bg, borderTopColor: G.border },
       }}
     >
       <Tabs.Screen
         name="radar"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'radio' : 'radio-outline'} size={size} />
+            <Ionicons color={focused ? G.accent : (color as string)} name={focused ? 'radio' : 'radio-outline'} size={size} />
           ),
           title: 'Radar',
         }}
       />
       <Tabs.Screen
-        name="(wallet)"
+        name="my-drops"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
+            <Ionicons color={focused ? G.accent : (color as string)} name={focused ? 'albums' : 'albums-outline'} size={size} />
           ),
-          title: 'Wallet',
+          title: 'My drops',
         }}
       />
       <Tabs.Screen
-        name="tools"
+        name="profile"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
+            <Ionicons
+              color={focused ? G.accent : (color as string)}
+              name={focused ? 'person-circle' : 'person-circle-outline'}
+              size={size}
+            />
           ),
-          title: 'Tools',
+          title: 'Profile',
         }}
       />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
-      />
+      <Tabs.Screen name="index" options={{ href: null }} />
     </Tabs>
   )
 }

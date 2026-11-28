@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import {
   type Claim,
+  CLAIM_DISCRIMINATOR,
   type Drop,
   DROP_DISCRIMINATOR,
   findClaimPda,
@@ -63,6 +64,46 @@ export function useMyClaim(drop: Address | undefined, claimer: Address | undefin
       const { value } = await client.rpc.getAccountInfo(pda, { encoding: 'base64' }).send()
       if (!value) return null
       return getClaimDecoder().decode(getBase64Encoder().encode(value.data[0]))
+    },
+  })
+}
+
+export type ClaimWithAddress = Claim & { address: Address }
+
+/** Every claim this wallet has made (claimer pubkey sits right after the 8-byte discriminator + 32-byte drop). */
+export function useMyClaims(claimer: Address | undefined) {
+  const { client, cluster } = useAppCluster()
+
+  return useQuery({
+    enabled: !!claimer,
+    queryKey: ['claims', cluster.id, claimer],
+    queryFn: async (): Promise<ClaimWithAddress[]> => {
+      const accounts = await client.rpc
+        .getProgramAccounts(GEODROP_PROGRAM_PROGRAM_ADDRESS, {
+          encoding: 'base64',
+          filters: [
+            {
+              memcmp: {
+                bytes: getBase58Decoder().decode(CLAIM_DISCRIMINATOR) as Base58EncodedBytes,
+                encoding: 'base58',
+                offset: 0n,
+              },
+            },
+            { memcmp: { bytes: claimer! as unknown as Base58EncodedBytes, encoding: 'base58', offset: 40n } },
+          ],
+        })
+        .send()
+
+      const decoder = getClaimDecoder()
+      const claims: ClaimWithAddress[] = []
+      for (const { account, pubkey } of accounts) {
+        try {
+          claims.push({ ...decoder.decode(getBase64Encoder().encode(account.data[0])), address: pubkey })
+        } catch {
+          // Skip anything that doesn't decode.
+        }
+      }
+      return claims.sort((a, b) => Number(b.claimedAt - a.claimedAt))
     },
   })
 }

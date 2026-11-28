@@ -1,5 +1,5 @@
 import { WalletFeatureActivity } from '@/features/wallet/wallet-feature-activity'
 
-export default function WalletActivity() {
+export default function Activity() {
   return <WalletFeatureActivity />
 }

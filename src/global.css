@@ -3,3 +3,22 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/* Geodrop theme: calm dark premium. Near-black neutrals with a single mint accent. */
+@layer theme {
+  :root {
+    @variant dark {
+      --background: #0b0d10;
+      --foreground: #f3f4f6;
+      --surface: #14171c;
+      --surface-secondary: #1b1f26;
+      --surface-tertiary: #222730;
+      --default: #1b1f26;
+      --default-foreground: #f3f4f6;
+      --accent: #5eead4;
+      --accent-foreground: #04201c;
+      --muted: #8b93a1;
+      --border: #23272f;
+    }
+  }
+}

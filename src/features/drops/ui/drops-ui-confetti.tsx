@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTimi
 
 import { DROP_COLORS } from '@/features/drops/ui/drop-theme'
 
-const PIECES = 70
+const PIECES = 36
 
 /** Deterministic pseudo-random in [0, 1) so rendering stays pure. */
 function rand(seed: number) {
