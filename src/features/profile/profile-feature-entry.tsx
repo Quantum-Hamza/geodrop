@@ -7,7 +7,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { useDrops, useMyClaims } from '@/features/drops/data-access/use-drops'
-import { G } from '@/features/drops/ui/drop-theme'
+import { F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
@@ -30,8 +30,8 @@ export function ProfileFeatureEntry() {
         <ConnectedCard address={account.address} label={account.label} onDisconnect={() => wallet.disconnect()} />
       ) : (
         <View style={card}>
-          <Text style={{ color: G.text, fontSize: 18, fontWeight: '600' }}>Connect your wallet</Text>
-          <Text style={{ color: G.textMuted, lineHeight: 20 }}>
+          <Text style={{ color: G.text, fontSize: 18, fontFamily: F.semibold }}>Connect your wallet</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, lineHeight: 20 }}>
             Geodrop uses Mobile Wallet Adapter. Your keys stay in your wallet app; Geodrop only asks it to sign.
           </Text>
           <PrimaryButton icon="wallet-outline" label="Connect wallet" onPress={() => void wallet.connect()} />
@@ -52,7 +52,7 @@ export function ProfileFeatureEntry() {
         <Row href="/profile/about" icon="shield-checkmark-outline" label="Privacy & how it works" last />
       </View>
 
-      <Text style={{ color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
         {Constants.expoConfig?.name ?? 'Geodrop'} {packageJson.version} · Built for Solana Seeker
       </Text>
     </ScrollView>
@@ -87,8 +87,8 @@ export function ProfileFeatureEntry() {
         })}
       >
         <Ionicons color={G.textMuted} name={icon} size={19} />
-        <Text style={{ color: G.text, flex: 1, fontSize: 15 }}>{label}</Text>
-        {value ? <Text style={{ color: G.textMuted, fontSize: 14 }}>{value}</Text> : null}
+        <Text style={{ fontFamily: F.regular, color: G.text, flex: 1, fontSize: 15 }}>{label}</Text>
+        {value ? <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 14 }}>{value}</Text> : null}
         <Ionicons color={G.textMuted} name="chevron-forward" size={16} />
       </Pressable>
     )
@@ -124,13 +124,15 @@ function ConnectedCard({
             width: 48,
           }}
         >
-          <Text style={{ color: G.accent, fontSize: 18, fontWeight: '700' }}>{(skr ?? address).slice(0, 1).toUpperCase()}</Text>
+          <Text style={{ color: G.accent, fontSize: 18, fontFamily: F.bold }}>
+            {(skr ?? address).slice(0, 1).toUpperCase()}
+          </Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={{ color: G.text, fontSize: 17, fontWeight: '600' }}>
+          <Text numberOfLines={1} style={{ color: G.text, fontSize: 17, fontFamily: F.semibold }}>
             {skr ?? ellipsify(address, 4)}
           </Text>
-          <Text style={{ color: G.textMuted, fontSize: 13 }}>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
             {label ?? 'Mobile wallet'}
             {skr ? ` · ${ellipsify(address, 4)}` : ''}
           </Text>
@@ -153,8 +155,8 @@ function ConnectedCard({
       </View>
 
       <View style={{ borderTopColor: G.border, borderTopWidth: 1, gap: 2, paddingTop: 14 }}>
-        <Text style={{ color: G.textMuted, fontSize: 13 }}>Balance</Text>
-        <Text style={{ color: G.text, fontSize: 28, fontWeight: '700' }}>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>Balance</Text>
+        <Text style={{ color: G.text, fontSize: 28, fontFamily: F.displayBold }}>
           {sol === null ? (balance.isError ? 'Unavailable' : '…') : `${+sol.toFixed(4)} SOL`}
         </Text>
       </View>
@@ -169,12 +171,16 @@ function ConnectedCard({
           padding: 12,
         }}
       >
-        <Ionicons color={isSeeker ? G.accent : G.textMuted} name={isSeeker ? 'shield-checkmark' : 'phone-portrait-outline'} size={20} />
+        <Ionicons
+          color={isSeeker ? G.accent : G.textMuted}
+          name={isSeeker ? 'shield-checkmark' : 'phone-portrait-outline'}
+          size={20}
+        />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: isSeeker ? G.accent : G.text, fontWeight: '600' }}>
+          <Text style={{ color: isSeeker ? G.accent : G.text, fontFamily: F.semibold }}>
             {seekerLoading ? 'Checking Seeker status…' : isSeeker ? 'Seeker verified' : 'Not a Seeker wallet'}
           </Text>
-          <Text style={{ color: G.textMuted, fontSize: 12, lineHeight: 17 }}>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12, lineHeight: 17 }}>
             {isSeeker
               ? 'Holds a Seeker Genesis Token. Your drops show a Seeker badge.'
               : 'Wallets holding a Seeker Genesis Token get a verified badge on their drops.'}
@@ -205,8 +211,8 @@ function Stats({ address }: { address: Parameters<typeof useMyClaims>[0] }) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ ...card, flex: 1, gap: 2, padding: 14 }}>
-      <Text style={{ color: G.text, fontSize: 20, fontWeight: '700' }}>{value}</Text>
-      <Text style={{ color: G.textMuted, fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: G.text, fontSize: 20, fontFamily: F.displayBold }}>{value}</Text>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12 }}>{label}</Text>
     </View>
   )
 }

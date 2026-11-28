@@ -1,6 +1,8 @@
 import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter'
+import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { G } from '@/features/drops/ui/drop-theme'
@@ -9,9 +11,19 @@ import { setTheme } from '@/features/shell/data-access/use-theme'
 // Geodrop is designed dark-first.
 setTheme('dark')
 
-export const unstable_settings = { initialRouteName: 'radar' }
 
 export default function Layout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+  })
+  // Keep the splash up for the split second fonts take; fall back to system fonts on error.
+  if (!fontsLoaded && !fontError) return null
+
   return (
     <AppProviders>
       <AppTabs />
@@ -20,7 +32,6 @@ export default function Layout() {
 }
 
 function AppTabs() {
-
   return (
     <Tabs
       screenOptions={{
@@ -36,7 +47,11 @@ function AppTabs() {
         name="radar"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={focused ? G.accent : (color as string)} name={focused ? 'radio' : 'radio-outline'} size={size} />
+            <Ionicons
+              color={focused ? G.accent : (color as string)}
+              name={focused ? 'radio' : 'radio-outline'}
+              size={size}
+            />
           ),
           title: 'Radar',
         }}
@@ -45,7 +60,11 @@ function AppTabs() {
         name="my-drops"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={focused ? G.accent : (color as string)} name={focused ? 'albums' : 'albums-outline'} size={size} />
+            <Ionicons
+              color={focused ? G.accent : (color as string)}
+              name={focused ? 'albums' : 'albums-outline'}
+              size={size}
+            />
           ),
           title: 'My drops',
         }}

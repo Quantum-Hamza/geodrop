@@ -73,7 +73,10 @@ function Piece({
 
   return (
     <Animated.View
-      style={[{ backgroundColor: color, borderRadius: 2, height: size * 1.6, position: 'absolute', width: size }, style]}
+      style={[
+        { backgroundColor: color, borderRadius: 2, height: size * 1.6, position: 'absolute', width: size },
+        style,
+      ]}
     />
   )
 }

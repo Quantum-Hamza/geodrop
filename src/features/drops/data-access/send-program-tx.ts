@@ -96,7 +96,8 @@ const PROGRAM_ERRORS: Record<number, string> = {
 
 /** Turn wallet / RPC / program failures into something a person can act on. */
 export function friendlyError(e: unknown): string {
-  const raw = typeof e === 'object' && e !== null && !(e instanceof Error) ? JSON.stringify(e, bigintSafe) : formatError(e)
+  const raw =
+    typeof e === 'object' && e !== null && !(e instanceof Error) ? JSON.stringify(e, bigintSafe) : formatError(e)
   const text = `${raw} ${describeCause(e)}`
 
   const custom = text.match(/"?Custom"?\D{0,4}(\d{4})/) ?? text.match(/custom program error: 0x([0-9a-f]+)/i)

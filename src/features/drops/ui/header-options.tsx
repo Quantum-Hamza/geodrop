@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
-import { G } from '@/features/drops/ui/drop-theme'
+import { F, G } from '@/features/drops/ui/drop-theme'
 
 export const headerOptions = {
   contentStyle: { backgroundColor: G.bg },
@@ -9,12 +9,12 @@ export const headerOptions = {
   headerShadowVisible: false,
   headerStyle: { backgroundColor: G.bg },
   headerTintColor: G.text,
-  headerTitleStyle: { color: G.text, fontWeight: '600' as const },
+  headerTitleStyle: { color: G.text, fontFamily: F.semibold },
 }
 
 /** Large left-aligned screen title with a small network chip, used on tab roots. */
 export function HeaderTitle({ title }: { title: string }) {
-  return <Text style={{ color: G.text, fontSize: 22, fontWeight: '700' }}>{title}</Text>
+  return <Text style={{ color: G.text, fontSize: 22, fontFamily: F.displayBold }}>{title}</Text>
 }
 
 export function NetworkChip() {
@@ -36,7 +36,9 @@ export function NetworkChip() {
       }}
     >
       <View style={{ backgroundColor: mainnet ? '#34D399' : '#FBBF24', borderRadius: 4, height: 7, width: 7 }} />
-      <Text style={{ color: G.textMuted, fontSize: 12, textTransform: 'capitalize' }}>{name}</Text>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12, textTransform: 'capitalize' }}>
+        {name}
+      </Text>
     </View>
   )
 }

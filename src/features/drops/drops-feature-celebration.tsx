@@ -1,9 +1,15 @@
 import { useEffect } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated'
 
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
-import { G } from '@/features/drops/ui/drop-theme'
+import { F, G } from '@/features/drops/ui/drop-theme'
 import { DropsUiConfetti } from '@/features/drops/ui/drops-ui-confetti'
 
 export function DropsFeatureCelebration({
@@ -28,11 +34,13 @@ export function DropsFeatureCelebration({
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }))
 
   return (
-    <View style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 14, justifyContent: 'center', padding: 28 }}>
+    <View
+      style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 14, justifyContent: 'center', padding: 28 }}
+    >
       <Animated.Text style={[{ fontSize: 80 }, popStyle]}>{emoji}</Animated.Text>
-      <Text style={{ color: G.accent, fontSize: 15, fontWeight: '600' }}>Drop claimed</Text>
-      <Text style={{ color: G.text, fontSize: 36, fontWeight: '700' }}>+{sol} SOL</Text>
-      <Text style={{ color: G.textMuted, fontSize: 15 }}>from {title || 'a drop'}</Text>
+      <Text style={{ color: G.accent, fontSize: 15, fontFamily: F.semibold }}>Drop claimed</Text>
+      <Text style={{ color: G.text, fontSize: 36, fontFamily: F.displayBold }}>+{sol} SOL</Text>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 15 }}>from {title || 'a drop'}</Text>
 
       {message ? (
         <View
@@ -47,8 +55,8 @@ export function DropsFeatureCelebration({
             padding: 18,
           }}
         >
-          <Text style={{ color: G.textMuted, fontSize: 13, fontWeight: '500' }}>Note from the creator</Text>
-          <Text style={{ color: G.text, fontSize: 16, lineHeight: 23 }}>{message}</Text>
+          <Text style={{ color: G.textMuted, fontSize: 13, fontFamily: F.medium }}>Note from the creator</Text>
+          <Text style={{ fontFamily: F.regular, color: G.text, fontSize: 16, lineHeight: 23 }}>{message}</Text>
         </View>
       ) : null}
 
@@ -58,7 +66,7 @@ export function DropsFeatureCelebration({
           onPress={() => Linking.openURL(`https://explorer.solana.com/tx/${signature}?cluster=devnet`)}
           style={{ alignItems: 'center', padding: 10 }}
         >
-          <Text style={{ color: G.textMuted, fontWeight: '500' }}>View transaction on Solana Explorer</Text>
+          <Text style={{ color: G.textMuted, fontFamily: F.medium }}>View transaction on Solana Explorer</Text>
         </Pressable>
       </View>
       <DropsUiConfetti />

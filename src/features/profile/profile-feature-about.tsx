@@ -1,7 +1,7 @@
 import { ScrollView, Text, View } from 'react-native'
 
 import { GEODROP_PROGRAM_PROGRAM_ADDRESS } from '@/generated/geodrop'
-import { G } from '@/features/drops/ui/drop-theme'
+import { F, G } from '@/features/drops/ui/drop-theme'
 
 const SECTIONS: { title: string; body: string }[] = [
   {
@@ -35,13 +35,20 @@ export function ProfileFeatureAbout() {
       {SECTIONS.map((s) => (
         <View
           key={s.title}
-          style={{ backgroundColor: G.surface, borderColor: G.border, borderRadius: 16, borderWidth: 1, gap: 6, padding: 16 }}
+          style={{
+            backgroundColor: G.surface,
+            borderColor: G.border,
+            borderRadius: 16,
+            borderWidth: 1,
+            gap: 6,
+            padding: 16,
+          }}
         >
-          <Text style={{ color: G.text, fontSize: 16, fontWeight: '600' }}>{s.title}</Text>
-          <Text style={{ color: G.textMuted, lineHeight: 21 }}>{s.body}</Text>
+          <Text style={{ color: G.text, fontSize: 16, fontFamily: F.semibold }}>{s.title}</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, lineHeight: 21 }}>{s.body}</Text>
         </View>
       ))}
-      <Text selectable style={{ color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
+      <Text selectable style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
         Program {GEODROP_PROGRAM_PROGRAM_ADDRESS}
       </Text>
     </ScrollView>

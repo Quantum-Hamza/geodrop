@@ -2,12 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef } from 'react'
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { formatDistance } from '@/features/drops/data-access/geo'
 import { useDrops } from '@/features/drops/data-access/use-drops'
 import { useLocation } from '@/features/drops/data-access/use-location'
-import { compassPoint, dropColor, dropEmoji, G } from '@/features/drops/ui/drop-theme'
+import { compassPoint, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 import { DropsUiCard, DropsUiRadar, type RadarDrop, withGeometry } from '@/features/drops/ui/drops-ui-radar'
 
@@ -36,8 +37,8 @@ export function DropsFeatureRadar() {
     return (
       <Centered>
         <Ionicons color={G.textMuted} name="location-outline" size={40} />
-        <Text style={{ color: G.text, fontSize: 20, fontWeight: '600', textAlign: 'center' }}>Location is off</Text>
-        <Text style={{ color: G.textMuted, lineHeight: 20, textAlign: 'center' }}>
+        <Text style={{ color: G.text, fontSize: 20, fontFamily: F.display, textAlign: 'center' }}>Location is off</Text>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, lineHeight: 20, textAlign: 'center' }}>
           Drops are tied to real places, so Geodrop needs your location to show the ones around you. It is only used
           while the app is open.
         </Text>
@@ -50,7 +51,7 @@ export function DropsFeatureRadar() {
     return (
       <Centered>
         <ActivityIndicator color={G.accent} />
-        <Text style={{ color: G.textMuted }}>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted }}>
           {location.status === 'error' ? location.message : 'Finding your location…'}
         </Text>
       </Centered>
@@ -69,30 +70,40 @@ export function DropsFeatureRadar() {
     >
       <DropsUiRadar drops={withGeo} heading={location.heading} onSelect={(d) => open(d.address)} />
 
-      {nearest ? <Nearest drop={nearest} onPress={() => open(nearest.address)} /> : null}
+      {nearest ? (
+        <Animated.View entering={FadeIn.duration(400)}>
+          <Nearest drop={nearest} onPress={() => open(nearest.address)} />
+        </Animated.View>
+      ) : null}
 
       <PrimaryButton icon="add" label="Hide a drop here" onPress={() => router.push('/radar/create')} />
 
       <View style={{ gap: 10 }}>
         <View style={{ alignItems: 'baseline', flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={{ color: G.text, fontSize: 18, fontWeight: '600' }}>Drops</Text>
-          <Text style={{ color: G.textMuted, fontSize: 13 }}>
+          <Text style={{ color: G.text, fontSize: 18, fontFamily: F.semibold }}>Drops</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
             {live.length} active{withGeo.length > live.length ? ` · ${withGeo.length - live.length} claimed` : ''}
           </Text>
         </View>
         {drops.isLoading ? <ActivityIndicator color={G.accent} /> : null}
-        {drops.error ? <Text style={{ color: G.danger }}>Could not load drops. Pull down to retry.</Text> : null}
+        {drops.error ? (
+          <Text style={{ fontFamily: F.regular, color: G.danger }}>Could not load drops. Pull down to retry.</Text>
+        ) : null}
         {drops.data && withGeo.length === 0 ? (
           <View style={{ alignItems: 'center', gap: 6, paddingVertical: 24 }}>
-            <Text style={{ color: G.text, fontWeight: '600' }}>No drops around here yet</Text>
-            <Text style={{ color: G.textMuted, textAlign: 'center' }}>Hide the first one for someone to find.</Text>
+            <Text style={{ color: G.text, fontFamily: F.semibold }}>No drops around here yet</Text>
+            <Text style={{ fontFamily: F.regular, color: G.textMuted, textAlign: 'center' }}>
+              Hide the first one for someone to find.
+            </Text>
           </View>
         ) : null}
-        {withGeo.slice(0, 40).map((d) => (
-          <DropsUiCard drop={d} key={d.address} onPress={() => open(d.address)} />
+        {withGeo.slice(0, 40).map((d, i) => (
+          <Animated.View entering={FadeInDown.delay(Math.min(i, 8) * 50).duration(320)} key={d.address}>
+            <DropsUiCard drop={d} onPress={() => open(d.address)} />
+          </Animated.View>
         ))}
       </View>
-      <Text style={{ color: G.textMuted, fontSize: 11, textAlign: 'center' }}>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 11, textAlign: 'center' }}>
         GPS accuracy ±{Math.round(location.coords.accuracy ?? 0)} m
       </Text>
     </ScrollView>
@@ -113,7 +124,7 @@ function Nearest({ drop, onPress }: { drop: RadarDrop; onPress(): void }) {
         padding: 16,
       })}
     >
-      <Text style={{ color: drop.inRange ? G.accent : G.textMuted, fontSize: 13, fontWeight: '500' }}>
+      <Text style={{ color: drop.inRange ? G.accent : G.textMuted, fontSize: 13, fontFamily: F.medium }}>
         {drop.inRange ? 'You are at a drop' : 'Nearest drop'}
       </Text>
       <View style={{ alignItems: 'center', flexDirection: 'row', gap: 12 }}>
@@ -127,23 +138,29 @@ function Nearest({ drop, onPress }: { drop: RadarDrop; onPress(): void }) {
             width: 52,
           }}
         >
-          <Text style={{ fontSize: 26 }}>{dropEmoji(drop.emoji)}</Text>
+          <Text style={{ fontFamily: F.regular, fontSize: 26 }}>{dropEmoji(drop.emoji)}</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={{ color: G.text, fontSize: 17, fontWeight: '600' }}>
+          <Text numberOfLines={1} style={{ color: G.text, fontSize: 17, fontFamily: F.semibold }}>
             {drop.title || 'Untitled drop'}
           </Text>
-          <Text style={{ color: G.textMuted }}>{Number(drop.amountPerClaim) / 1e9} SOL per person</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted }}>
+            {Number(drop.amountPerClaim) / 1e9} SOL per person
+          </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ color: drop.inRange ? G.accent : G.text, fontSize: 18, fontWeight: '600' }}>
+          <Text style={{ color: drop.inRange ? G.accent : G.text, fontSize: 18, fontFamily: F.semibold }}>
             {drop.inRange ? 'Here' : formatDistance(drop.distance)}
           </Text>
-          {!drop.inRange ? <Text style={{ color: G.textMuted, fontSize: 13 }}>{compassPoint(drop.bearing)}</Text> : null}
+          {!drop.inRange ? (
+            <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
+              {compassPoint(drop.bearing)}
+            </Text>
+          ) : null}
         </View>
       </View>
       {drop.hint ? (
-        <Text numberOfLines={2} style={{ color: G.textMuted, lineHeight: 20 }}>
+        <Text numberOfLines={2} style={{ fontFamily: F.regular, color: G.textMuted, lineHeight: 20 }}>
           Hint: {drop.hint}
         </Text>
       ) : null}
@@ -153,7 +170,9 @@ function Nearest({ drop, onPress }: { drop: RadarDrop; onPress(): void }) {
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <View style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 14, justifyContent: 'center', padding: 32 }}>
+    <View
+      style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 14, justifyContent: 'center', padding: 32 }}
+    >
       {children}
     </View>
   )

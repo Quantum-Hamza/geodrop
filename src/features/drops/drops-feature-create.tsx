@@ -7,7 +7,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 
 import { useCreateDrop } from '@/features/drops/data-access/use-drop-mutations'
 import { useLocation } from '@/features/drops/data-access/use-location'
-import { DROP_COLORS, DROP_EMOJIS, G, utf8Length } from '@/features/drops/ui/drop-theme'
+import { DROP_COLORS, DROP_EMOJIS, F, G, utf8Length } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 
 const RADII = [25, 50, 100, 250]
@@ -43,7 +43,9 @@ export function DropsFeatureCreate() {
   if (!wallet.account) {
     return (
       <View style={{ backgroundColor: G.bg, flex: 1, gap: 16, justifyContent: 'center', padding: 24 }}>
-        <Text style={{ color: G.textMuted, textAlign: 'center' }}>Connect a wallet to fund a drop.</Text>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, textAlign: 'center' }}>
+          Connect a wallet to fund a drop.
+        </Text>
         <PrimaryButton icon="wallet" label="Connect Wallet" onPress={() => void wallet.connect()} />
       </View>
     )
@@ -67,14 +69,16 @@ export function DropsFeatureCreate() {
           padding: 20,
         }}
       >
-        <Text style={{ color: G.textMuted, fontSize: 12, fontWeight: '500' }}>Preview</Text>
-        <Text style={{ fontSize: 44 }}>{emoji}</Text>
-        <Text style={{ color: G.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>
+        <Text style={{ color: G.textMuted, fontSize: 12, fontFamily: F.medium }}>Preview</Text>
+        <Text style={{ fontFamily: F.regular, fontSize: 44 }}>{emoji}</Text>
+        <Text style={{ color: G.text, fontSize: 20, fontFamily: F.displayBold, textAlign: 'center' }}>
           {title.trim() || 'Name your drop'}
         </Text>
-        <Text style={{ color: G.textMuted, fontSize: 15 }}>{Number.isFinite(sol) ? sol : 0} SOL per person</Text>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 15 }}>
+          {Number.isFinite(sol) ? sol : 0} SOL per person
+        </Text>
         {hint.trim() ? (
-          <Text style={{ color: G.textMuted, textAlign: 'center' }}>Hint: {hint.trim()}</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, textAlign: 'center' }}>Hint: {hint.trim()}</Text>
         ) : null}
       </View>
 
@@ -97,7 +101,7 @@ export function DropsFeatureCreate() {
                 width: 46,
               }}
             >
-              <Text style={{ fontSize: 22 }}>{e}</Text>
+              <Text style={{ fontFamily: F.regular, fontSize: 22 }}>{e}</Text>
             </Pressable>
           ))}
         </View>
@@ -128,13 +132,7 @@ export function DropsFeatureCreate() {
         </View>
       </Section>
 
-      <Field
-        label="Name"
-        limit={LIMITS.title}
-        onChangeText={setTitle}
-        placeholder="Coffee on me ☕"
-        value={title}
-      />
+      <Field label="Name" limit={LIMITS.title} onChangeText={setTitle} placeholder="Coffee on me ☕" value={title} />
       <Field
         label="Hint (shown before claiming)"
         limit={LIMITS.hint}
@@ -179,16 +177,27 @@ export function DropsFeatureCreate() {
                 paddingVertical: 12,
               }}
             >
-              <Text style={{ color: radius === r ? G.onAccent : G.text, fontWeight: radius === r ? '700' : '500' }}>{r} m</Text>
+              <Text style={{ color: radius === r ? G.onAccent : G.text, fontFamily: radius === r ? F.bold : F.medium }}>
+                {r} m
+              </Text>
             </Pressable>
           ))}
         </View>
       </Section>
 
-      <View style={{ backgroundColor: G.surface, borderColor: G.border, borderRadius: 20, borderWidth: 1, gap: 4, padding: 16 }}>
+      <View
+        style={{
+          backgroundColor: G.surface,
+          borderColor: G.border,
+          borderRadius: 20,
+          borderWidth: 1,
+          gap: 4,
+          padding: 16,
+        }}
+      >
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
           <Ionicons color={G.accent} name="location" size={16} />
-          <Text style={{ color: G.textMuted, flex: 1 }}>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted, flex: 1 }}>
             {location.status === 'ready'
               ? `Hidden right where you stand (±${Math.round(location.coords.accuracy ?? 0)} m)`
               : location.status === 'denied'
@@ -197,18 +206,26 @@ export function DropsFeatureCreate() {
           </Text>
           {location.status === 'loading' ? <ActivityIndicator color={G.accent} size="small" /> : null}
         </View>
-        <Text style={{ color: G.textMuted, marginTop: 6 }}>You lock up</Text>
-        <Text style={{ color: G.text, fontSize: 24, fontWeight: '700' }}>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, marginTop: 6 }}>You lock up</Text>
+        <Text style={{ color: G.text, fontSize: 24, fontFamily: F.displayBold }}>
           {Number.isFinite(total) ? +total.toFixed(9) : 0} SOL
         </Text>
-        <Text style={{ color: G.textMuted, fontSize: 12 }}>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12 }}>
           Plus a small refundable account deposit. Close the drop any time to get unclaimed SOL back.
         </Text>
       </View>
 
       {error ? (
-        <View style={{ backgroundColor: G.dangerSoft, borderColor: G.danger, borderRadius: 16, borderWidth: 1, padding: 14 }}>
-          <Text style={{ color: '#FECACA' }}>{error}</Text>
+        <View
+          style={{
+            backgroundColor: G.dangerSoft,
+            borderColor: G.danger,
+            borderRadius: 16,
+            borderWidth: 1,
+            padding: 14,
+          }}
+        >
+          <Text style={{ fontFamily: F.regular, color: '#FECACA' }}>{error}</Text>
         </View>
       ) : null}
 
@@ -246,7 +263,7 @@ export function DropsFeatureCreate() {
 function Section({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ color: G.text, fontSize: 15, fontWeight: '700' }}>{title}</Text>
+      <Text style={{ color: G.text, fontSize: 15, fontFamily: F.bold }}>{title}</Text>
       {children}
     </View>
   )
@@ -276,9 +293,9 @@ function Field({
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ color: G.text, fontSize: 15, fontWeight: '700' }}>{label}</Text>
+        <Text style={{ color: G.text, fontSize: 15, fontFamily: F.bold }}>{label}</Text>
         {limit !== undefined ? (
-          <Text style={{ color: over ? G.danger : G.textMuted, fontSize: 12 }}>
+          <Text style={{ fontFamily: F.regular, color: over ? G.danger : G.textMuted, fontSize: 12 }}>
             {used}/{limit}
           </Text>
         ) : null}
@@ -303,7 +320,7 @@ function Field({
         }}
         value={value}
       />
-      {note ? <Text style={{ color: G.textMuted, fontSize: 12 }}>{note}</Text> : null}
+      {note ? <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12 }}>{note}</Text> : null}
     </View>
   )
 }

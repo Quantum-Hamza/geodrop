@@ -1,10 +1,11 @@
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+import Animated, { FadeInDown } from 'react-native-reanimated'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { useDrops, useMyClaims } from '@/features/drops/data-access/use-drops'
-import { dropColor, dropEmoji, G } from '@/features/drops/ui/drop-theme'
+import { dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 import { ClaimsBar } from '@/features/drops/ui/drops-ui-radar'
 
@@ -20,8 +21,8 @@ export function DropsFeatureMine() {
   if (!wallet.account) {
     return (
       <View style={{ backgroundColor: G.bg, flex: 1, gap: 14, justifyContent: 'center', padding: 24 }}>
-        <Text style={{ color: G.text, fontSize: 20, fontWeight: '600', textAlign: 'center' }}>Your drops</Text>
-        <Text style={{ color: G.textMuted, textAlign: 'center' }}>
+        <Text style={{ color: G.text, fontSize: 20, fontFamily: F.display, textAlign: 'center' }}>Your drops</Text>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, textAlign: 'center' }}>
           Connect your wallet to see the drops you have hidden and the ones you have found.
         </Text>
         <PrimaryButton icon="wallet-outline" label="Connect wallet" onPress={() => void wallet.connect()} />
@@ -69,15 +70,21 @@ export function DropsFeatureMine() {
             title="No drops yet"
           />
         ) : (
-          hidden.map((d) => {
+          hidden.map((d, i) => {
             const color = dropColor(d.color)
             const sol = Number(d.amountPerClaim) / 1e9
             return (
-              <Row emoji={dropEmoji(d.emoji)} key={d.address} onPress={() => open(d.address)} soft={color.soft}>
-                <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontWeight: '600' }}>
+              <Row
+                delay={i}
+                emoji={dropEmoji(d.emoji)}
+                key={d.address}
+                onPress={() => open(d.address)}
+                soft={color.soft}
+              >
+                <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontFamily: F.semibold }}>
                   {d.title || 'Untitled drop'}
                 </Text>
-                <Text style={{ color: G.textMuted, fontSize: 13 }}>
+                <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
                   Found by {d.claimed} of {d.maxClaims} · {sol} SOL each
                 </Text>
                 <ClaimsBar claimed={d.claimed} color={color.main} max={d.maxClaims} />
@@ -94,20 +101,21 @@ export function DropsFeatureMine() {
           title="Nothing found yet"
         />
       ) : (
-        found.map((c) => {
+        found.map((c, i) => {
           const d = byAddress.get(c.drop)
           const when = new Date(Number(c.claimedAt) * 1000)
           return (
             <Row
+              delay={i}
               emoji={d ? dropEmoji(d.emoji) : '📍'}
               key={c.address}
               onPress={d ? () => open(d.address) : undefined}
               soft={d ? dropColor(d.color).soft : G.surfaceHigh}
             >
-              <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontWeight: '600' }}>
+              <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontFamily: F.semibold }}>
                 {d?.title || 'Closed drop'}
               </Text>
-              <Text style={{ color: G.textMuted, fontSize: 13 }}>
+              <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
                 {d ? `+${Number(d.amountPerClaim) / 1e9} SOL · ` : ''}
                 {when.toLocaleDateString()} · {c.distanceM} m from the spot
               </Text>
@@ -129,7 +137,16 @@ function Segmented<T extends string>({
   value: T
 }) {
   return (
-    <View style={{ backgroundColor: G.surface, borderColor: G.border, borderRadius: 12, borderWidth: 1, flexDirection: 'row', padding: 3 }}>
+    <View
+      style={{
+        backgroundColor: G.surface,
+        borderColor: G.border,
+        borderRadius: 12,
+        borderWidth: 1,
+        flexDirection: 'row',
+        padding: 3,
+      }}
+    >
       {options.map((o) => (
         <Pressable
           accessibilityRole="tab"
@@ -144,7 +161,12 @@ function Segmented<T extends string>({
             paddingVertical: 9,
           }}
         >
-          <Text style={{ color: value === o.key ? G.text : G.textMuted, fontWeight: value === o.key ? '600' : '400' }}>
+          <Text
+            style={{
+              color: value === o.key ? G.text : G.textMuted,
+              fontFamily: value === o.key ? F.semibold : F.regular,
+            }}
+          >
             {o.label}
           </Text>
         </Pressable>
@@ -155,43 +177,56 @@ function Segmented<T extends string>({
 
 function Row({
   children,
+  delay = 0,
   emoji,
   onPress,
   soft,
 }: {
   children: React.ReactNode
+  delay?: number
   emoji: string
   onPress?: () => void
   soft: string
 }) {
   return (
-    <Pressable
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        alignItems: 'center',
-        backgroundColor: pressed ? G.surfaceHigh : G.surface,
-        borderColor: G.border,
-        borderRadius: 16,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: 12,
-        padding: 14,
-      })}
-    >
-      <View style={{ alignItems: 'center', backgroundColor: soft, borderRadius: 12, height: 44, justifyContent: 'center', width: 44 }}>
-        <Text style={{ fontSize: 22 }}>{emoji}</Text>
-      </View>
-      <View style={{ flex: 1, gap: 4 }}>{children}</View>
-    </Pressable>
+    <Animated.View entering={FadeInDown.delay(Math.min(delay, 8) * 50).duration(320)}>
+      <Pressable
+        disabled={!onPress}
+        onPress={onPress}
+        style={({ pressed }) => ({
+          alignItems: 'center',
+          backgroundColor: pressed ? G.surfaceHigh : G.surface,
+          borderColor: G.border,
+          borderRadius: 16,
+          borderWidth: 1,
+          flexDirection: 'row',
+          gap: 12,
+          padding: 14,
+        })}
+      >
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: soft,
+            borderRadius: 12,
+            height: 44,
+            justifyContent: 'center',
+            width: 44,
+          }}
+        >
+          <Text style={{ fontFamily: F.regular, fontSize: 22 }}>{emoji}</Text>
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>{children}</View>
+      </Pressable>
+    </Animated.View>
   )
 }
 
 function Empty({ action, text, title }: { action: React.ReactNode; text: string; title: string }) {
   return (
     <View style={{ alignItems: 'stretch', gap: 10, paddingVertical: 32 }}>
-      <Text style={{ color: G.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}>{title}</Text>
-      <Text style={{ color: G.textMuted, lineHeight: 20, textAlign: 'center' }}>{text}</Text>
+      <Text style={{ color: G.text, fontSize: 17, fontFamily: F.semibold, textAlign: 'center' }}>{title}</Text>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted, lineHeight: 20, textAlign: 'center' }}>{text}</Text>
       <View style={{ marginTop: 8 }}>{action}</View>
     </View>
   )

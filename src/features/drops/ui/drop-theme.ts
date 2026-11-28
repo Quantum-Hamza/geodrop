@@ -13,6 +13,16 @@ export const G = {
   dangerSoft: '#2A1416',
 } as const
 
+/** Type: Inter for text, Space Grotesk for titles and numbers. Loaded in app/_layout.tsx. */
+export const F = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  display: 'SpaceGrotesk_600SemiBold',
+  displayBold: 'SpaceGrotesk_700Bold',
+} as const
+
 /** Drop color themes. The index is what the program stores in `Drop.color` (0..7). */
 export const DROP_COLORS = [
   { main: '#34D399', name: 'Emerald', soft: '#10261F' },
@@ -30,9 +40,30 @@ export function dropColor(index: number) {
 }
 
 export const DROP_EMOJIS = [
-  '🎁', '💎', '☕', '🍕', '🍦', '🍺', '🎸', '🎨',
-  '📚', '🌳', '🏖️', '⛰️', '🏛️', '🎉', '🔥', '⭐',
-  '👻', '🐉', '🦄', '🍀', '🚀', '🎯', '💌', '🗝️',
+  '🎁',
+  '💎',
+  '☕',
+  '🍕',
+  '🍦',
+  '🍺',
+  '🎸',
+  '🎨',
+  '📚',
+  '🌳',
+  '🏖️',
+  '⛰️',
+  '🏛️',
+  '🎉',
+  '🔥',
+  '⭐',
+  '👻',
+  '🐉',
+  '🦄',
+  '🍀',
+  '🚀',
+  '🎯',
+  '💌',
+  '🗝️',
 ] as const
 
 export const DEFAULT_EMOJI = '🎁'

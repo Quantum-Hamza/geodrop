@@ -7,7 +7,11 @@ export default function ProfileLayout() {
     <Stack screenOptions={headerOptions}>
       <Stack.Screen
         name="index"
-        options={{ headerRight: () => <NetworkChip />, headerTitle: () => <HeaderTitle title="Profile" />, title: 'Profile' }}
+        options={{
+          headerRight: () => <NetworkChip />,
+          headerTitle: () => <HeaderTitle title="Profile" />,
+          title: 'Profile',
+        }}
       />
       <Stack.Screen name="network" options={{ title: 'Network' }} />
       <Stack.Screen name="activity" options={{ title: 'Transaction history' }} />

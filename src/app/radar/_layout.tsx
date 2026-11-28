@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router/stack'
 import { Text } from 'react-native'
 
-import { G } from '@/features/drops/ui/drop-theme'
+import { F, G } from '@/features/drops/ui/drop-theme'
 import { headerOptions, NetworkChip } from '@/features/drops/ui/header-options'
 
 export default function RadarLayout() {
@@ -12,8 +12,8 @@ export default function RadarLayout() {
         options={{
           headerRight: () => <NetworkChip />,
           headerTitle: () => (
-            <Text style={{ color: G.text, fontSize: 22, fontWeight: '700' }}>
-              Geo<Text style={{ color: G.accent }}>drop</Text>
+            <Text style={{ color: G.text, fontSize: 22, fontFamily: F.displayBold }}>
+              Geo<Text style={{ fontFamily: F.regular, color: G.accent }}>drop</Text>
             </Text>
           ),
           title: 'Radar',

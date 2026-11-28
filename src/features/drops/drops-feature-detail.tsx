@@ -14,7 +14,8 @@ import { bearingDegrees, distanceMeters, formatDistance, fromE6 } from '@/featur
 import { useClaimDrop, useCloseDrop } from '@/features/drops/data-access/use-drop-mutations'
 import { useDrops, useMyClaim } from '@/features/drops/data-access/use-drops'
 import { useLocation } from '@/features/drops/data-access/use-location'
-import { compassPoint, dropColor, dropEmoji, G } from '@/features/drops/ui/drop-theme'
+import { compassPoint, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
+import { DropsUiCompass } from '@/features/drops/ui/drops-ui-compass'
 import { ClaimsBar } from '@/features/drops/ui/drops-ui-radar'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
@@ -42,7 +43,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         {drops.isLoading ? (
           <ActivityIndicator color={G.accent} />
         ) : (
-          <Text style={{ color: G.textMuted }}>This drop is gone (its creator closed it).</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted }}>This drop is gone (its creator closed it).</Text>
         )}
       </View>
     )
@@ -117,12 +118,14 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
             width: 88,
           }}
         >
-          <Text style={{ fontSize: 46 }}>{dropEmoji(drop.emoji)}</Text>
+          <Text style={{ fontFamily: F.regular, fontSize: 46 }}>{dropEmoji(drop.emoji)}</Text>
         </View>
-        <Text style={{ color: G.text, fontSize: 24, fontWeight: '700', textAlign: 'center' }}>
+        <Text style={{ color: G.text, fontSize: 24, fontFamily: F.displayBold, textAlign: 'center' }}>
           {drop.title || 'Untitled drop'}
         </Text>
-        <Text style={{ color: G.textMuted, fontSize: 15 }}>{sol} SOL for each person who finds it</Text>
+        <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 15 }}>
+          {sol} SOL for each person who finds it
+        </Text>
         <DropCreator creator={drop.creator} />
       </View>
 
@@ -130,22 +133,32 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         {drop.hint ? (
           <Panel>
             <Label icon="bulb-outline" text="Hint" />
-            <Text style={{ color: G.text, fontSize: 16, lineHeight: 23 }}>{drop.hint}</Text>
+            <Text style={{ fontFamily: F.regular, color: G.text, fontSize: 16, lineHeight: 23 }}>{drop.hint}</Text>
           </Panel>
         ) : null}
 
         {/* Distance */}
-        <Panel style={{ alignItems: 'center', borderColor: inRange ? G.accent : G.border }}>
+        <Panel
+          style={{ alignItems: 'center', borderColor: inRange ? G.accent : G.border, gap: 12, paddingVertical: 22 }}
+        >
+          {bearing !== null ? (
+            <DropsUiCompass
+              bearing={bearing}
+              color={color.main}
+              heading={location.status === 'ready' ? location.heading : null}
+              inRange={inRange}
+            />
+          ) : null}
           <Text
             style={{
               color: inRange ? G.accent : G.text,
-              fontSize: 34,
-              fontWeight: '700',
+              fontFamily: F.displayBold,
+              fontSize: 36,
             }}
           >
-            {distance === null ? '…' : inRange ? 'You’re here!' : formatDistance(distance)}
+            {distance === null ? '…' : inRange ? 'You’re here' : formatDistance(distance)}
           </Text>
-          <Text style={{ color: G.textMuted }}>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted }}>
             {inRange
               ? 'Inside the drop zone'
               : bearing !== null
@@ -161,14 +174,14 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
             style={{ alignItems: 'center', flexDirection: 'row', gap: 6, marginTop: 8 }}
           >
             <Ionicons color={G.accent} name="navigate" size={16} />
-            <Text style={{ color: G.accent, fontWeight: '700' }}>Directions</Text>
+            <Text style={{ color: G.accent, fontFamily: F.bold }}>Directions</Text>
           </Pressable>
         </Panel>
 
         <Panel>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Label icon="people-outline" text="Claims" />
-            <Text style={{ color: G.textMuted }}>
+            <Text style={{ fontFamily: F.regular, color: G.textMuted }}>
               {drop.maxClaims - drop.claimed} of {drop.maxClaims} left
             </Text>
           </View>
@@ -182,9 +195,11 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
           <Panel>
             <Label icon="checkmark-done" text="You claimed this drop" />
             {drop.rewardMessage ? (
-              <Text style={{ color: G.text, fontSize: 16, lineHeight: 22 }}>{drop.rewardMessage}</Text>
+              <Text style={{ fontFamily: F.regular, color: G.text, fontSize: 16, lineHeight: 22 }}>
+                {drop.rewardMessage}
+              </Text>
             ) : (
-              <Text style={{ color: G.textMuted }}>Nice find.</Text>
+              <Text style={{ fontFamily: F.regular, color: G.textMuted }}>Nice find.</Text>
             )}
           </Panel>
         ) : empty ? (
@@ -195,7 +210,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
               <View style={{ gap: 8 }}>
                 <Image source={{ uri: photo.uri }} style={{ borderRadius: 20, height: 200, width: '100%' }} />
                 <Pressable onPress={() => setCamera(true)} style={{ alignSelf: 'center', padding: 6 }}>
-                  <Text style={{ color: G.textMuted }}>Retake photo</Text>
+                  <Text style={{ fontFamily: F.regular, color: G.textMuted }}>Retake photo</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -214,7 +229,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
                 onPress={() => void submitClaim()}
               />
             )}
-            <Text style={{ color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
+            <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
               Your photo stays on your phone. Only its fingerprint (SHA-256) is recorded on Solana.
             </Text>
           </View>
@@ -226,7 +241,9 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
           <Panel>
             <Label icon="person-circle-outline" text="Your drop" />
             {drop.rewardMessage ? (
-              <Text style={{ color: G.textMuted }}>Message after claiming: {drop.rewardMessage}</Text>
+              <Text style={{ fontFamily: F.regular, color: G.textMuted }}>
+                Message after claiming: {drop.rewardMessage}
+              </Text>
             ) : null}
             <Pressable
               disabled={close.isPending}
@@ -240,7 +257,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
               }}
               style={{ alignItems: 'center', borderColor: G.danger, borderRadius: 14, borderWidth: 1, padding: 12 }}
             >
-              <Text style={{ color: G.danger, fontWeight: '700' }}>
+              <Text style={{ color: G.danger, fontFamily: F.bold }}>
                 {close.isPending ? 'Closing…' : 'Close drop and reclaim unclaimed SOL'}
               </Text>
             </Pressable>
@@ -257,7 +274,7 @@ function DropCreator({ creator }: { creator: Address }) {
   const { data: isSeeker } = useHasSeekerGenesisToken(creator)
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8, marginTop: 6 }}>
-      <Text style={{ color: G.textMuted }}>hidden by {skr ?? ellipsify(creator, 4)}</Text>
+      <Text style={{ fontFamily: F.regular, color: G.textMuted }}>hidden by {skr ?? ellipsify(creator, 4)}</Text>
       {isSeeker ? (
         <View
           style={{
@@ -271,7 +288,7 @@ function DropCreator({ creator }: { creator: Address }) {
           }}
         >
           <Ionicons color={G.accent} name="shield-checkmark" size={12} />
-          <Text style={{ color: G.accent, fontSize: 12, fontWeight: '700' }}>Seeker</Text>
+          <Text style={{ color: G.accent, fontSize: 12, fontFamily: F.bold }}>Seeker</Text>
         </View>
       ) : null}
     </View>
@@ -295,7 +312,7 @@ function Label({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: str
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
       <Ionicons color={G.textMuted} name={icon} size={15} />
-      <Text style={{ color: G.textMuted, fontSize: 13, fontWeight: '500' }}>{text}</Text>
+      <Text style={{ color: G.textMuted, fontSize: 13, fontFamily: F.medium }}>{text}</Text>
     </View>
   )
 }
@@ -315,7 +332,7 @@ function Notice({ danger, icon, text }: { danger?: boolean; icon: keyof typeof I
       }}
     >
       <Ionicons color={danger ? G.danger : G.textMuted} name={icon} size={22} />
-      <Text style={{ color: danger ? '#FECACA' : G.text, flex: 1 }}>{text}</Text>
+      <Text style={{ fontFamily: F.regular, color: danger ? '#FECACA' : G.text, flex: 1 }}>{text}</Text>
     </View>
   )
 }
@@ -328,15 +345,17 @@ function ProofCamera({ onCancel, onPhoto }: { onCancel(): void; onPhoto(p: Photo
   if (!permission) return <View style={{ backgroundColor: 'black', flex: 1 }} />
   if (!permission.granted) {
     return (
-      <View style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 16, justifyContent: 'center', padding: 32 }}>
+      <View
+        style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 16, justifyContent: 'center', padding: 32 }}
+      >
         <Ionicons color={G.textMuted} name="camera-outline" size={40} />
-        <Text style={{ color: G.text, textAlign: 'center' }}>
-          Take a photo at the spot as proof you were there. Only its fingerprint goes on-chain; the photo stays on
-          your phone.
+        <Text style={{ fontFamily: F.regular, color: G.text, textAlign: 'center' }}>
+          Take a photo at the spot as proof you were there. Only its fingerprint goes on-chain; the photo stays on your
+          phone.
         </Text>
         <PrimaryButton label="Allow camera" onPress={() => void requestPermission()} />
         <Pressable onPress={onCancel}>
-          <Text style={{ color: G.textMuted }}>Cancel</Text>
+          <Text style={{ fontFamily: F.regular, color: G.textMuted }}>Cancel</Text>
         </Pressable>
       </View>
     )
@@ -357,7 +376,7 @@ function ProofCamera({ onCancel, onPhoto }: { onCancel(): void; onPhoto(p: Photo
         }}
       >
         <Pressable onPress={onCancel} style={{ padding: 16 }}>
-          <Text style={{ color: 'white', fontSize: 16 }}>Cancel</Text>
+          <Text style={{ fontFamily: F.regular, color: 'white', fontSize: 16 }}>Cancel</Text>
         </Pressable>
         <Pressable
           accessibilityLabel="Take photo"

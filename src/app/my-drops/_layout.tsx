@@ -7,7 +7,11 @@ export default function MyDropsLayout() {
     <Stack screenOptions={headerOptions}>
       <Stack.Screen
         name="index"
-        options={{ headerRight: () => <NetworkChip />, headerTitle: () => <HeaderTitle title="My drops" />, title: 'My drops' }}
+        options={{
+          headerRight: () => <NetworkChip />,
+          headerTitle: () => <HeaderTitle title="My drops" />,
+          title: 'My drops',
+        }}
       />
     </Stack>
   )
