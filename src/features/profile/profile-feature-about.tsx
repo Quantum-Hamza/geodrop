@@ -9,7 +9,7 @@ const SECTIONS: { title: string; body: string }[] = [
     title: 'How Geodrop works',
   },
   {
-    body: 'Your location is used only while the app is open, to place you on the radar. When you claim, the coordinates you send are stored with your claim on Solana, which is public.',
+    body: 'Your location places you on the radar while the app is open. If you turn on Nearby alerts, Android also watches the closest drops in the background and wakes Geodrop when you enter one; that check happens on your phone and nothing is sent anywhere. When you claim, the coordinates you send are stored with your claim on Solana, which is public.',
     title: 'Location',
   },
   {

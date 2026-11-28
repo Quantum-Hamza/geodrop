@@ -43,7 +43,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Geodrop uses your location to show nearby drops and prove you are at a drop when you claim it."
+          "locationWhenInUsePermission": "Geodrop uses your location to show nearby drops and prove you are at a drop when you claim it.",
+          "locationAlwaysAndWhenInUsePermission": "If you turn on Nearby alerts, Geodrop checks your location in the background so it can tell you when you walk near a drop.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       [
@@ -53,7 +56,15 @@
           "recordAudioAndroid": false
         }
       ],
-      "./plugins/with-dapp-store-signing"
+      "./plugins/with-dapp-store-signing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#5EEAD4",
+          "defaultChannel": "nearby-drops"
+        }
+      ]
     ],
     "scheme": "geodrop",
     "slug": "geodrop",

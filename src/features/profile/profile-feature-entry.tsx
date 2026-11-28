@@ -9,6 +9,7 @@ import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { useDrops, useMyClaims } from '@/features/drops/data-access/use-drops'
 import { F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
+import { NearbyFeatureToggle } from '@/features/nearby/nearby-feature-toggle'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
@@ -39,6 +40,8 @@ export function ProfileFeatureEntry() {
       )}
 
       {account ? <Stats address={account.address} /> : null}
+
+      <NearbyFeatureToggle />
 
       <View style={{ ...card, gap: 0, padding: 0 }}>
         <Row

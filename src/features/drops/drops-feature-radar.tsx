@@ -1,23 +1,33 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
+import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useEffect, useMemo, useRef } from 'react'
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { formatDistance } from '@/features/drops/data-access/geo'
-import { useDrops } from '@/features/drops/data-access/use-drops'
+import { useDrops, useMyClaims } from '@/features/drops/data-access/use-drops'
 import { useLocation } from '@/features/drops/data-access/use-location'
 import { compassPoint, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 import { DropsUiCard, DropsUiRadar, type RadarDrop, withGeometry } from '@/features/drops/ui/drops-ui-radar'
+import { useNearbySync } from '@/features/nearby/nearby-alerts'
 
 export function DropsFeatureRadar() {
   const router = useRouter()
   const location = useLocation()
   const drops = useDrops()
 
+  const wallet = useMobileWallet()
+  const myClaims = useMyClaims(wallet.account?.address)
   const me = location.status === 'ready' ? location.coords : null
+  // Don't alert about drops you hid or already claimed.
+  const skip = useMemo(() => {
+    const mine = (drops.data ?? []).filter((d) => d.creator === wallet.account?.address).map((d) => d.address as string)
+    return new Set([...mine, ...(myClaims.data ?? []).map((c) => c.drop as string)])
+  }, [drops.data, myClaims.data, wallet.account?.address])
+  useNearbySync(drops.data, me, skip)
   const withGeo = useMemo(() => (me && drops.data ? withGeometry(drops.data, me) : []), [drops.data, me])
   const live = withGeo.filter((d) => !d.empty)
   const nearest = live[0]
