@@ -16,6 +16,8 @@ import {
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
 import { formatError } from '@/features/wallet/util/format-error'
 
+const EXPIRY_HINT_MS = 45_000
+
 export type GetTransactionSigner = (address: Address, minContextSlot: bigint) => TransactionSendingSigner
 
 /**
@@ -49,9 +51,17 @@ export async function sendProgramTransaction({
   assertIsTransactionMessageWithSingleSendingSigner(message)
 
   let signature: string
+  const startedAt = Date.now()
   try {
     signature = getBase58Decoder().decode(await signAndSendTransactionMessageWithSigners(message))
   } catch (e) {
+    // A blockhash lives ~60-90 s. If the wallet sat open that long, whatever error it reports
+    // (wallets word this differently) the real cause is an expired transaction.
+    const slow = Date.now() - startedAt > EXPIRY_HINT_MS
+    const declined = /declined|rejected|cancel/i.test(String((e as Error)?.message ?? e))
+    if (slow && !declined) {
+      throw new Error('That took a bit too long to approve, so the transaction expired. Please try again.')
+    }
     throw new Error(friendlyError(e))
   }
 
