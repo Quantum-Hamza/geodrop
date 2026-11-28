@@ -15,6 +15,8 @@ import { distanceMeters, formatDistance, fromE6 } from '@/features/drops/data-ac
 import { useClaimDrop, useCloseDrop } from '@/features/drops/data-access/use-drop-mutations'
 import { useDrops, useMyClaim } from '@/features/drops/data-access/use-drops'
 import { useLocation } from '@/features/drops/data-access/use-location'
+import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
+import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
@@ -89,7 +91,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         <Card.Description>
           per claim · {drop.maxClaims - drop.claimed} of {drop.maxClaims} left · {drop.radiusM} m radius
         </Card.Description>
-        <Card.Description>Dropped by {ellipsify(drop.creator, 4)}</Card.Description>
+        <DropCreator creator={drop.creator} />
       </Card>
 
       <View className="items-center gap-1 rounded-2xl bg-neutral-100 p-5 dark:bg-neutral-900">
@@ -183,6 +185,23 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         </View>
       ) : null}
     </ScrollView>
+  )
+}
+
+/** Creator's .skr name and Seeker Genesis Token badge (looked up on mainnet). */
+function DropCreator({ creator }: { creator: Address }) {
+  const { data: skr } = useGetPrimarySkrDomain(creator)
+  const { data: isSeeker } = useHasSeekerGenesisToken(creator)
+  return (
+    <View className="flex-row flex-wrap items-center gap-2">
+      <Card.Description>Dropped by {skr ?? ellipsify(creator, 4)}</Card.Description>
+      {isSeeker ? (
+        <View className="flex-row items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 dark:bg-green-950">
+          <Ionicons color="#22C55E" name="shield-checkmark" size={12} />
+          <Text className="text-xs font-semibold text-green-700 dark:text-green-300">Seeker</Text>
+        </View>
+      ) : null}
+    </View>
   )
 }
 
