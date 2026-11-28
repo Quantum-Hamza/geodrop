@@ -5,6 +5,8 @@ import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
+export const unstable_settings = { initialRouteName: 'radar' }
+
 export default function Layout() {
   return (
     <AppProviders>
@@ -30,6 +32,15 @@ function AppTabs() {
         },
       }}
     >
+      <Tabs.Screen
+        name="radar"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'radio' : 'radio-outline'} size={size} />
+          ),
+          title: 'Radar',
+        }}
+      />
       <Tabs.Screen
         name="(wallet)"
         options={{
