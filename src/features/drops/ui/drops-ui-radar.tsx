@@ -150,7 +150,7 @@ export function DropsUiRadar({
           {[1 / 3, 2 / 3].map((f) => (
             <Circle cx={c} cy={c} fill="none" key={f} r={face * f} stroke={G.border} strokeWidth={1} />
           ))}
-          {[1 / 3, 2 / 3, 1].map((f) => (
+          {[1 / 3, 2 / 3].map((f) => (
             <SvgText
               fill={G.textMuted}
               fillOpacity={0.7}
@@ -166,6 +166,8 @@ export function DropsUiRadar({
 
           {heading !== null ? <Path d={cone} fill="url(#cone)" /> : null}
 
+          <Circle cx={c} cy={c} fill={G.bg} r={8} />
+          <Circle cx={c} cy={c} fill={G.accent} r={5} />
           <SvgG origin={`${c}, ${c}`} rotation={rotation}>
             {visible.map((d) => {
               const dist = Math.min(d.distance / range, 1) * (face - 18)
@@ -186,8 +188,6 @@ export function DropsUiRadar({
             })}
           </SvgG>
 
-          <Circle cx={c} cy={c} fill={G.bg} r={8} />
-          <Circle cx={c} cy={c} fill={G.accent} r={5} />
         </Svg>
 
         {/* Pulse around you */}
@@ -225,7 +225,8 @@ export function DropsUiRadar({
         </Animated.View>
       </View>
       <Text style={{ color: G.textMuted, fontFamily: F.regular, fontSize: 12, marginTop: 8 }}>
-        {heading === null ? 'No compass on this device · north is up' : 'Turn your phone to explore'}
+        Showing {formatDistance(range)} around you
+        {heading === null ? ' · north is up' : ' · turn to explore'}
       </Text>
     </View>
   )
