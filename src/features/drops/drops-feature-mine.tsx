@@ -5,9 +5,9 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { useDrops, useMyClaims } from '@/features/drops/data-access/use-drops'
-import { dropCode, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
+import { dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
-import { ClaimsBar } from '@/features/drops/ui/drops-ui-radar'
+import { ClaimsBar, DropsUiCode } from '@/features/drops/ui/drops-ui-radar'
 
 type TabKey = 'hidden' | 'found'
 
@@ -70,27 +70,40 @@ export function DropsFeatureMine() {
             title="No drops yet"
           />
         ) : (
-          hidden.map((d, i) => {
-            const color = dropColor(d.color)
-            const sol = Number(d.amountPerClaim) / 1e9
-            return (
-              <Row
-                delay={i}
-                emoji={dropEmoji(d.emoji)}
-                key={d.address}
-                onPress={() => open(d.address)}
-                soft={color.soft}
-              >
-                <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontFamily: F.semibold }}>
-                  {d.title || 'Untitled drop'}
-                </Text>
-                <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
-                  {dropCode(d.address)} · found by {d.claimed} of {d.maxClaims} · {sol} SOL each
-                </Text>
-                <ClaimsBar claimed={d.claimed} color={color.main} max={d.maxClaims} />
-              </Row>
-            )
-          })
+          [
+            <Summary
+              key="summary"
+              left={`${+hidden
+                .reduce((sum, d) => sum + (Number(d.amountPerClaim) / 1e9) * (d.maxClaims - d.claimed), 0)
+                .toFixed(4)} SOL`}
+              leftLabel="still waiting to be found"
+              right={String(hidden.reduce((sum, d) => sum + d.claimed, 0))}
+              rightLabel={
+                hidden.reduce((sum, d) => sum + d.claimed, 0) === 1
+                  ? 'person found your drops'
+                  : 'people found your drops'
+              }
+            />,
+            ...hidden.map((d, i) => {
+              const color = dropColor(d.color)
+              const sol = Number(d.amountPerClaim) / 1e9
+              return (
+                <Row
+                  delay={i}
+                  emoji={dropEmoji(d.emoji)}
+                  key={d.address}
+                  onPress={() => open(d.address)}
+                  soft={color.soft}
+                >
+                  <TitleRow address={d.address} title={d.title || 'Untitled drop'} />
+                  <Text numberOfLines={1} style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
+                    {d.claimed} of {d.maxClaims} found · {sol} SOL each
+                  </Text>
+                  <ClaimsBar claimed={d.claimed} color={color.main} max={d.maxClaims} />
+                </Row>
+              )
+            }),
+          ]
         )
       ) : claims.isLoading ? (
         <ActivityIndicator color={G.accent} />
@@ -101,29 +114,85 @@ export function DropsFeatureMine() {
           title="Nothing found yet"
         />
       ) : (
-        found.map((c, i) => {
-          const d = byAddress.get(c.drop)
-          const when = new Date(Number(c.claimedAt) * 1000)
-          return (
-            <Row
-              delay={i}
-              emoji={d ? dropEmoji(d.emoji) : '📍'}
-              key={c.address}
-              onPress={d ? () => open(d.address) : undefined}
-              soft={d ? dropColor(d.color).soft : G.surfaceHigh}
-            >
-              <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontFamily: F.semibold }}>
-                {d?.title || 'Closed drop'}
-              </Text>
-              <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
-                {d ? `+${Number(d.amountPerClaim) / 1e9} SOL · ` : ''}
-                {dropCode(c.drop)} · {when.toLocaleDateString()} · {c.distanceM} m from the spot
-              </Text>
-            </Row>
-          )
-        })
+        [
+          <Summary
+            key="summary"
+            left={`${+found.reduce((sum, c) => sum + Number(byAddress.get(c.drop)?.amountPerClaim ?? 0n) / 1e9, 0).toFixed(4)} SOL`}
+            leftLabel="collected from drops"
+            right={String(found.length)}
+            rightLabel={found.length === 1 ? 'place visited' : 'places visited'}
+          />,
+          ...found.map((c, i) => {
+            const d = byAddress.get(c.drop)
+            const when = new Date(Number(c.claimedAt) * 1000)
+            return (
+              <Row
+                delay={i}
+                emoji={d ? dropEmoji(d.emoji) : '📍'}
+                key={c.address}
+                onPress={d ? () => open(d.address) : undefined}
+                soft={d ? dropColor(d.color).soft : G.surfaceHigh}
+              >
+                <TitleRow address={c.drop} title={d?.title || 'Closed drop'} />
+                <Text numberOfLines={1} style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
+                  {d ? `+${Number(d.amountPerClaim) / 1e9} SOL · ` : ''}
+                  {when.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {c.distanceM} m from the
+                  spot
+                </Text>
+              </Row>
+            )
+          }),
+        ]
       )}
     </ScrollView>
+  )
+}
+
+function TitleRow({ address, title }: { address: string; title: string }) {
+  return (
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
+      <Text numberOfLines={1} style={{ color: G.text, flexShrink: 1, fontFamily: F.semibold, fontSize: 16 }}>
+        {title}
+      </Text>
+      <DropsUiCode address={address} />
+    </View>
+  )
+}
+
+function Summary({
+  left,
+  leftLabel,
+  right,
+  rightLabel,
+}: {
+  left: string
+  leftLabel: string
+  right: string
+  rightLabel: string
+}) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, marginBottom: 4 }}>
+      {[
+        [left, leftLabel],
+        [right, rightLabel],
+      ].map(([value, label]) => (
+        <View
+          key={label}
+          style={{
+            backgroundColor: G.surface,
+            borderColor: G.border,
+            borderRadius: 16,
+            borderWidth: 1,
+            flex: 1,
+            gap: 2,
+            padding: 14,
+          }}
+        >
+          <Text style={{ color: G.text, fontFamily: F.displayBold, fontSize: 20 }}>{value}</Text>
+          <Text style={{ color: G.textMuted, fontFamily: F.regular, fontSize: 12 }}>{label}</Text>
+        </View>
+      ))}
+    </View>
   )
 }
 
