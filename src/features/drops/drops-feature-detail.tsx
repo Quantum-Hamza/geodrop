@@ -166,17 +166,19 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
                 ? `Head ${compassPoint(bearing)} · claim within ${drop.radiusM} m`
                 : `Claim within ${drop.radiusM} m`}
           </Text>
-          <Pressable
-            onPress={() =>
-              Linking.openURL(
-                `geo:${at.latitude},${at.longitude}?q=${at.latitude},${at.longitude}(${encodeURIComponent(drop.title || 'Geodrop')})`,
-              )
-            }
-            style={{ alignItems: 'center', flexDirection: 'row', gap: 6, marginTop: 8 }}
-          >
-            <Ionicons color={G.accent} name="navigate" size={16} />
-            <Text style={{ color: G.accent, fontFamily: F.bold }}>Directions</Text>
-          </Pressable>
+          {!inRange ? (
+            <Pressable
+              onPress={() =>
+                Linking.openURL(
+                  `geo:${at.latitude},${at.longitude}?q=${at.latitude},${at.longitude}(${encodeURIComponent(drop.title || 'Geodrop')})`,
+                )
+              }
+              style={{ alignItems: 'center', flexDirection: 'row', gap: 6, marginTop: 4 }}
+            >
+              <Ionicons color={G.accent} name="navigate" size={16} />
+              <Text style={{ color: G.accent, fontFamily: F.semibold }}>Directions</Text>
+            </Pressable>
+          ) : null}
         </Panel>
 
         <Panel>
@@ -274,10 +276,10 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
                   setError(e instanceof Error ? e.message : String(e))
                 }
               }}
-              style={{ alignItems: 'center', borderColor: G.danger, borderRadius: 14, borderWidth: 1, padding: 12 }}
+              style={{ alignItems: 'center', borderColor: '#5B2A2C', borderRadius: 12, borderWidth: 1, padding: 11 }}
             >
-              <Text style={{ color: G.danger, fontFamily: F.bold }}>
-                {close.isPending ? 'Closing…' : 'Close drop and reclaim unclaimed SOL'}
+              <Text style={{ color: G.danger, fontFamily: F.medium, fontSize: 14 }}>
+                {close.isPending ? 'Closing…' : 'Close drop and get unclaimed SOL back'}
               </Text>
             </Pressable>
           </Panel>
