@@ -77,6 +77,14 @@ export function utf8Length(s: string) {
   return new TextEncoder().encode(s).length
 }
 
+/**
+ * Short, human-friendly drop ID: the first 6 characters of the drop's on-chain address.
+ * The address is a PDA of (creator, unique id), so a copycat drop can never share it.
+ */
+export function dropCode(address: string) {
+  return `#${address.slice(0, 6)}`
+}
+
 /** Compass point for a bearing, e.g. 45 → "NE". */
 export function compassPoint(bearing: number) {
   const points = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']

@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { useDrops, useMyClaims } from '@/features/drops/data-access/use-drops'
-import { dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
+import { dropCode, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 import { PrimaryButton } from '@/features/drops/ui/drops-ui-button'
 import { ClaimsBar } from '@/features/drops/ui/drops-ui-radar'
 
@@ -85,7 +85,7 @@ export function DropsFeatureMine() {
                   {d.title || 'Untitled drop'}
                 </Text>
                 <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
-                  Found by {d.claimed} of {d.maxClaims} · {sol} SOL each
+                  {dropCode(d.address)} · found by {d.claimed} of {d.maxClaims} · {sol} SOL each
                 </Text>
                 <ClaimsBar claimed={d.claimed} color={color.main} max={d.maxClaims} />
               </Row>
@@ -117,7 +117,7 @@ export function DropsFeatureMine() {
               </Text>
               <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
                 {d ? `+${Number(d.amountPerClaim) / 1e9} SOL · ` : ''}
-                {when.toLocaleDateString()} · {c.distanceM} m from the spot
+                {dropCode(c.drop)} · {when.toLocaleDateString()} · {c.distanceM} m from the spot
               </Text>
             </Row>
           )

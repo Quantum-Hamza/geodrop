@@ -15,7 +15,7 @@ import Svg, {
 
 import { bearingDegrees, distanceMeters, formatDistance, fromE6, type LatLng } from '@/features/drops/data-access/geo'
 import type { DropWithAddress } from '@/features/drops/data-access/use-drops'
-import { compassPoint, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
+import { compassPoint, dropCode, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 
 const RANGES = [100, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000]
 
@@ -264,9 +264,12 @@ export function DropsUiCard({ drop, onPress }: { drop: RadarDrop; onPress(): voi
         <Text style={{ fontFamily: F.regular, fontSize: 22 }}>{dropEmoji(drop.emoji)}</Text>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text numberOfLines={1} style={{ color: G.text, fontSize: 16, fontFamily: F.semibold }}>
-          {drop.title || 'Untitled drop'}
-        </Text>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
+          <Text numberOfLines={1} style={{ color: G.text, flexShrink: 1, fontFamily: F.semibold, fontSize: 16 }}>
+            {drop.title || 'Untitled drop'}
+          </Text>
+          <DropsUiCode address={drop.address} />
+        </View>
         <Text numberOfLines={1} style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 13 }}>
           {drop.empty
             ? 'All claimed'
@@ -277,6 +280,24 @@ export function DropsUiCard({ drop, onPress }: { drop: RadarDrop; onPress(): voi
       </View>
       <Text style={{ color: G.textMuted, fontSize: 13, fontFamily: F.medium }}>{sol} SOL</Text>
     </Pressable>
+  )
+}
+
+/** Small monospace-style pill with the drop's short ID. */
+export function DropsUiCode({ address }: { address: string }) {
+  return (
+    <View
+      style={{
+        backgroundColor: G.surfaceHigh,
+        borderRadius: 6,
+        paddingHorizontal: 6,
+        paddingVertical: 1,
+      }}
+    >
+      <Text style={{ color: G.textMuted, fontFamily: F.medium, fontSize: 11, letterSpacing: 0.3 }}>
+        {dropCode(address)}
+      </Text>
+    </View>
   )
 }
 

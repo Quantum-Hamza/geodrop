@@ -16,7 +16,7 @@ import { useDrops, useMyClaim } from '@/features/drops/data-access/use-drops'
 import { useLocation } from '@/features/drops/data-access/use-location'
 import { compassPoint, dropColor, dropEmoji, F, G } from '@/features/drops/ui/drop-theme'
 import { DropsUiCompass } from '@/features/drops/ui/drops-ui-compass'
-import { ClaimsBar } from '@/features/drops/ui/drops-ui-radar'
+import { ClaimsBar, DropsUiCode } from '@/features/drops/ui/drops-ui-radar'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
@@ -123,6 +123,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         <Text style={{ color: G.text, fontSize: 24, fontFamily: F.displayBold, textAlign: 'center' }}>
           {drop.title || 'Untitled drop'}
         </Text>
+        <DropsUiCode address={drop.address} />
         <Text style={{ fontFamily: F.regular, color: G.textMuted, fontSize: 15 }}>
           {sol} SOL for each person who finds it
         </Text>
@@ -236,6 +237,24 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         )}
 
         {error ? <Notice danger icon="alert-circle" text={error} /> : null}
+
+        <Panel>
+          <Label icon="finger-print-outline" text="Drop ID" />
+          <Text selectable style={{ color: G.text, fontFamily: F.medium, fontSize: 13, lineHeight: 19 }}>
+            {drop.address}
+          </Text>
+          <Text style={{ color: G.textMuted, fontFamily: F.regular, fontSize: 12, lineHeight: 17 }}>
+            Every drop has a unique on-chain address tied to its creator. Look-alike drops always have a different ID
+            and creator.
+          </Text>
+          <Pressable
+            onPress={() => Linking.openURL(`https://explorer.solana.com/address/${drop.address}?cluster=devnet`)}
+            style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}
+          >
+            <Ionicons color={G.accent} name="open-outline" size={15} />
+            <Text style={{ color: G.accent, fontFamily: F.medium }}>Verify on Solana Explorer</Text>
+          </Pressable>
+        </Panel>
 
         {isCreator ? (
           <Panel>
