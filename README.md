@@ -8,7 +8,8 @@ your distance on-chain before paying out, so nobody, including us, can move them
 
 It only makes sense on a phone: your **GPS** places you on a live radar, the **compass** turns
 it as you walk and points an arrow at the drop, the **camera** takes a proof photo at the spot,
-and **haptics** buzz when you're in range. Every action is signed in your own wallet through
+**haptics** buzz when you're in range, and **push notifications** tell you when you walk near a
+drop, even with the app closed. Every action is signed in your own wallet through
 **Mobile Wallet Adapter**.
 
 | | |
@@ -38,6 +39,10 @@ On an emulator, set a location in *Extended controls → Location* before step 3
 distance check, create a drop, then move the emulator's location 200 m away: **Claim** stays
 disabled, and the program would reject it anyway (`TooFar`).
 
+To see nearby alerts: **Profile → Nearby alerts**, allow notifications and location "Allow all
+the time", then tap **Send a test alert**. Real alerts fire when you enter a drop's area (at
+least 150 m around it) that you didn't create.
+
 The plain MWA flows (sign in, sign message, sign transaction, sign and send) are also under
 **Profile → Wallet test**.
 
@@ -47,6 +52,10 @@ The plain MWA flows (sign in, sign message, sign transaction, sign and send) are
   the nearest drops, and buzzes when one comes into range.
 - **Drop page.** A live compass arrow pointing at the drop, distance and direction, hint, claims
   left, and the drop's unique on-chain ID with a link to verify it on Solana Explorer.
+- **Nearby alerts.** Opt-in from Profile. Android geofences watch the 20 closest drops you
+  haven't hidden or claimed and post a notification when you walk into one's area, even with
+  Geodrop closed. Tapping it opens the drop. Battery-friendly (the OS does the watching) and
+  private (nothing leaves the phone). Includes a "send a test alert" button.
 - **Proof photo.** Taken at the spot. Only its SHA-256 fingerprint is stored on-chain; the
   photo never leaves the phone.
 - **Customizable drops.** Emoji, color theme, a hint shown before claiming, and a reward
