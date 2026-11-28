@@ -16,6 +16,7 @@ export function DropsFeatureCelebration({
   emoji,
   message,
   onDone,
+  dropAddress,
   signature,
   sol,
   title,
@@ -23,7 +24,9 @@ export function DropsFeatureCelebration({
   emoji: string
   message: string
   onDone(): void
-  signature: string
+  dropAddress: string
+  /** Null when the wallet errored but the claim was found on-chain anyway. */
+  signature: string | null
   sol: number
   title: string
 }) {
@@ -63,7 +66,13 @@ export function DropsFeatureCelebration({
       <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 12 }}>
         <PrimaryButton label="Done" onPress={onDone} />
         <Pressable
-          onPress={() => Linking.openURL(`https://explorer.solana.com/tx/${signature}?cluster=devnet`)}
+          onPress={() =>
+            Linking.openURL(
+              signature
+                ? `https://explorer.solana.com/tx/${signature}?cluster=devnet`
+                : `https://explorer.solana.com/address/${dropAddress}?cluster=devnet`,
+            )
+          }
           style={{ alignItems: 'center', padding: 10 }}
         >
           <Text style={{ color: G.textMuted, fontFamily: F.medium }}>View transaction on Solana Explorer</Text>

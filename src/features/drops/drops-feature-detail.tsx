@@ -34,7 +34,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
 
   const [camera, setCamera] = useState(false)
   const [photo, setPhoto] = useState<Photo | null>(null)
-  const [celebrate, setCelebrate] = useState<string | null>(null)
+  const [celebrate, setCelebrate] = useState<{ signature: string | null } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   if (!drop) {
@@ -66,7 +66,8 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         emoji={dropEmoji(drop.emoji)}
         message={drop.rewardMessage}
         onDone={() => setCelebrate(null)}
-        signature={celebrate}
+        dropAddress={address}
+        signature={celebrate.signature}
         sol={sol}
         title={drop.title}
       />
@@ -97,7 +98,7 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
       })
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined)
       setPhoto(null)
-      setCelebrate(sig)
+      setCelebrate({ signature: sig })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined)

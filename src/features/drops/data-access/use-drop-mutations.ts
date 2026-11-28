@@ -5,7 +5,13 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { toE6 } from '@/features/drops/data-access/geo'
 import { sendProgramTransaction } from '@/features/drops/data-access/send-program-tx'
-import { getClaimDropInstructionAsync, getCloseDropInstruction, getCreateDropInstruction } from '@/generated/geodrop'
+import {
+  findClaimPda,
+  getClaimDropInstructionAsync,
+  getCloseDropInstruction,
+  getCreateDropInstruction,
+} from '@/generated/geodrop'
+import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
 import { findDropAddress } from '@/features/drops/data-access/pda'
 
 export const LAMPORTS_PER_SOL = 1_000_000_000
@@ -36,18 +42,21 @@ export function useCreateDrop() {
   return useMutation({
     mutationFn: async (input: CreateDropInput) => {
       if (!wallet.account) throw new Error('Connect your wallet first.')
+      const id = BigInt(Date.now())
+      const dropAddress = await findDropAddress(wallet.account.address, id)
       return sendProgramTransaction({
+        didLand: () => accountExists(client, dropAddress),
         account: wallet.account,
         client,
         getTransactionSigner: wallet.getTransactionSigner,
+        // Fixed before signing so we can look the drop up if the wallet reports an error.
         buildInstructions: async (creator) => {
-          const id = BigInt(Date.now())
           return [
             getCreateDropInstruction({
               amountPerClaim: BigInt(Math.round(input.solPerClaim * LAMPORTS_PER_SOL)),
               color: input.color,
               creator,
-              drop: await findDropAddress(creator.address, id),
+              drop: dropAddress,
               emoji: input.emoji,
               hint: input.hint.trim(),
               id,
@@ -62,7 +71,10 @@ export function useCreateDrop() {
         },
       })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drops'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['drops'] })
+      queryClient.invalidateQueries({ queryKey: ['get-balance'] })
+    },
   })
 }
 
@@ -73,7 +85,9 @@ export function useClaimDrop() {
   return useMutation({
     mutationFn: async (input: { drop: Address; latitude: number; longitude: number; photoHash: Uint8Array }) => {
       if (!wallet.account) throw new Error('Connect your wallet first.')
+      const [claimAddress] = await findClaimPda({ claimer: wallet.account.address, drop: input.drop })
       return sendProgramTransaction({
+        didLand: () => accountExists(client, claimAddress),
         account: wallet.account,
         client,
         getTransactionSigner: wallet.getTransactionSigner,
@@ -105,12 +119,21 @@ export function useCloseDrop() {
     mutationFn: async (drop: Address) => {
       if (!wallet.account) throw new Error('Connect your wallet first.')
       return sendProgramTransaction({
+        didLand: async () => !(await accountExists(client, drop)),
         account: wallet.account,
         client,
         getTransactionSigner: wallet.getTransactionSigner,
         buildInstructions: async (creator) => [getCloseDropInstruction({ creator, drop })],
       })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drops'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['drops'] })
+      queryClient.invalidateQueries({ queryKey: ['get-balance'] })
+    },
   })
+}
+
+async function accountExists(client: SolanaClient, address: Address) {
+  const { value } = await client.rpc.getAccountInfo(address, { commitment: 'confirmed', encoding: 'base64' }).send()
+  return value !== null
 }

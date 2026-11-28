@@ -23,18 +23,27 @@ export type GetTransactionSigner = (address: Address, minContextSlot: bigint) =>
 /**
  * Build a transaction with the given instructions, have the wallet sign and send it
  * over Mobile Wallet Adapter, then wait until the cluster confirms it.
+ *
+ * Wallets sometimes report an error even though they already broadcast the transaction
+ * (for example when their own confirmation check fails). Retrying then duplicates the action.
+ * So when anything goes wrong after the user approved, `didLand` checks the chain for the
+ * intended result before we believe the error. Resolves with the signature, or `null` when we
+ * only know the effect landed.
  */
 export async function sendProgramTransaction({
   account,
-  client,
-  getTransactionSigner,
   buildInstructions,
+  client,
+  didLand,
+  getTransactionSigner,
 }: {
   account: Account
-  client: SolanaClient
-  getTransactionSigner: GetTransactionSigner
   buildInstructions: (signer: TransactionSendingSigner) => Promise<Instruction[]>
-}): Promise<string> {
+  client: SolanaClient
+  /** Returns true if the transaction's effect is visible on-chain. */
+  didLand: () => Promise<boolean>
+  getTransactionSigner: GetTransactionSigner
+}): Promise<string | null> {
   const {
     context: { slot: minContextSlot },
     value: latestBlockhash,
@@ -50,23 +59,49 @@ export async function sendProgramTransaction({
   )
   assertIsTransactionMessageWithSingleSendingSigner(message)
 
-  let signature: string
   const startedAt = Date.now()
+  let signature: string
   try {
     signature = getBase58Decoder().decode(await signAndSendTransactionMessageWithSigners(message))
   } catch (e) {
+    if (isDeclined(e)) throw new Error('You declined the request in your wallet.')
+    if (await landedAnyway(client, didLand, latestBlockhash.lastValidBlockHeight)) return null
     // A blockhash lives ~60-90 s. If the wallet sat open that long, whatever error it reports
     // (wallets word this differently) the real cause is an expired transaction.
-    const slow = Date.now() - startedAt > EXPIRY_HINT_MS
-    const declined = /declined|rejected|cancel/i.test(String((e as Error)?.message ?? e))
-    if (slow && !declined) {
+    if (Date.now() - startedAt > EXPIRY_HINT_MS) {
       throw new Error('That took a bit too long to approve, so the transaction expired. Please try again.')
     }
     throw new Error(friendlyError(e))
   }
 
-  await waitForConfirmation(client, signature, latestBlockhash.lastValidBlockHeight)
+  try {
+    await waitForConfirmation(client, signature, latestBlockhash.lastValidBlockHeight)
+  } catch (e) {
+    if (await didLand().catch(() => false)) return signature
+    throw e
+  }
   return signature
+}
+
+function isDeclined(e: unknown) {
+  return /declined|rejected|cancel/i.test(`${(e as Error)?.message ?? e} ${describeCause(e)}`)
+}
+
+/**
+ * After a wallet error, poll for the transaction's effect until its blockhash can no longer land
+ * (or ~20 s pass), so a "failed" transaction that actually went through isn't reported as failed.
+ */
+async function landedAnyway(client: SolanaClient, didLand: () => Promise<boolean>, lastValidBlockHeight: bigint) {
+  for (let i = 0; i < 10; i++) {
+    if (await didLand().catch(() => false)) return true
+    const height = await client.rpc
+      .getBlockHeight({ commitment: 'confirmed' })
+      .send()
+      .catch(() => 0n)
+    if (height > lastValidBlockHeight + 5n) return didLand().catch(() => false)
+    await new Promise((r) => setTimeout(r, 2000))
+  }
+  return false
 }
 
 async function waitForConfirmation(client: SolanaClient, signature: string, lastValidBlockHeight: bigint) {
@@ -85,7 +120,7 @@ async function waitForConfirmation(client: SolanaClient, signature: string, last
     }
     await new Promise((r) => setTimeout(r, 1000))
   }
-  throw new Error('Timed out waiting for confirmation. Check the Activity tab before retrying.')
+  throw new Error('Timed out waiting for confirmation. Check your transaction history before retrying.')
 }
 
 // Anchor custom error codes from the Geodrop program (see anchor/.../error.rs).

@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import Constants from 'expo-constants'
-import { type Href, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { type Href, useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -105,6 +105,13 @@ function ConnectedCard({
   onDisconnect(): Promise<void>
 }) {
   const balance = useGetBalance(address)
+  // Refresh whenever Profile comes into view, so it reflects drops just created or claimed.
+  const refetchBalance = balance.refetch
+  useFocusEffect(
+    useCallback(() => {
+      void refetchBalance()
+    }, [refetchBalance]),
+  )
   const { data: skr } = useGetPrimarySkrDomain(address)
   const { data: isSeeker, isLoading: seekerLoading } = useHasSeekerGenesisToken(address)
   const [busy, setBusy] = useState(false)
