@@ -89,11 +89,12 @@ export function DropsFeatureCreate() {
         <View className="flex-row gap-2">
           {RADII.map((r) => (
             <Pressable
-              className={`flex-1 items-center rounded-xl border py-3 ${radius === r ? 'border-blue-500 bg-blue-500/10' : 'border-neutral-300 dark:border-neutral-700'}`}
+              accessibilityState={{ selected: radius === r }}
+              className={`flex-1 items-center rounded-xl border py-3 ${radius === r ? 'border-blue-500 bg-blue-500' : 'border-neutral-300 dark:border-neutral-700'}`}
               key={r}
               onPress={() => setRadius(r)}
             >
-              <Text className={radius === r ? 'font-bold text-blue-500' : 'text-neutral-700 dark:text-neutral-300'}>
+              <Text className={radius === r ? 'font-bold text-white' : 'text-neutral-700 dark:text-neutral-300'}>
                 {r} m
               </Text>
             </Pressable>
