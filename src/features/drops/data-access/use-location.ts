@@ -9,24 +9,46 @@ export type LocationState =
   | { status: 'error'; message: string }
   | { status: 'ready'; coords: Location.LocationObjectCoords; heading: number | null }
 
-// Ignore GPS wobble: only accept a new fix if we moved more than this, or half the
-// reported accuracy, whichever is larger.
-const MIN_MOVE_M = 3
-// Compass smoothing: blend factor per reading, and the smallest change worth a re-render.
-const HEADING_SMOOTHING = 0.2
-const MIN_HEADING_CHANGE = 3
+// Compass: blend factor per reading, and the smallest change worth a re-render.
+const HEADING_SMOOTHING = 0.35
+const MIN_HEADING_CHANGE = 2
 
-/** Live, de-jittered GPS position plus a smoothed compass heading while mounted. */
+/**
+ * Live GPS position plus a smoothed compass heading while mounted.
+ *
+ * GPS wobbles by a few meters even when you stand still. Instead of discarding small changes
+ * (which made the position feel laggy), each new fix is eased toward in proportion to how far
+ * it moved relative to its accuracy: wobble barely moves the dot, real walking moves it at once.
+ */
 export function useLocation(): LocationState {
   const [state, setState] = useState<LocationState>({ status: 'loading' })
 
   useEffect(() => {
     let positionSub: Location.LocationSubscription | undefined
     let headingSub: Location.LocationSubscription | undefined
-    let lastCoords: Location.LocationObjectCoords | undefined
+    let last: Location.LocationObjectCoords | undefined
     let smoothHeading: number | null = null
     let shownHeading: number | null = null
     let cancelled = false
+
+    const publish = (coords: Location.LocationObjectCoords) => {
+      last = coords
+      if (!cancelled) setState({ coords, heading: shownHeading, status: 'ready' })
+    }
+
+    const onFix = (coords: Location.LocationObjectCoords) => {
+      if (!last) return publish(coords)
+      const moved = distanceMeters(last, coords)
+      const accuracy = Math.max(3, coords.accuracy ?? 10)
+      // 0 when the move is well inside the error circle, 1 once it clearly exceeds it.
+      const t = Math.min(1, Math.max(0.15, (moved - accuracy * 0.3) / accuracy))
+      if (moved < 0.5) return
+      publish({
+        ...coords,
+        latitude: last.latitude + (coords.latitude - last.latitude) * t,
+        longitude: last.longitude + (coords.longitude - last.longitude) * t,
+      })
+    }
 
     ;(async () => {
       const { status } = await Location.requestForegroundPermissionsAsync()
@@ -35,32 +57,28 @@ export function useLocation(): LocationState {
         setState({ status: 'denied' })
         return
       }
+      // Show something immediately, then refine.
+      const known = await Location.getLastKnownPositionAsync({ maxAge: 60_000 }).catch(() => null)
+      if (known && !cancelled && !last) publish(known.coords)
+
       positionSub = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 2, timeInterval: 2000 },
-        ({ coords }) => {
-          if (lastCoords) {
-            const moved = distanceMeters(lastCoords, coords)
-            const better = (coords.accuracy ?? Infinity) < (lastCoords.accuracy ?? Infinity) * 0.7
-            const threshold = Math.max(MIN_MOVE_M, (coords.accuracy ?? 0) / 2)
-            if (moved < threshold && !better) return
-          }
-          lastCoords = coords
-          setState({ status: 'ready', coords, heading: shownHeading })
-        },
+        { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 0, timeInterval: 1000 },
+        ({ coords }) => onFix(coords),
       )
       try {
         headingSub = await Location.watchHeadingAsync((h) => {
           const raw = h.trueHeading >= 0 ? h.trueHeading : h.magHeading
+          if (!Number.isFinite(raw) || raw < 0) return
           smoothHeading = smoothHeading === null ? raw : blendAngle(smoothHeading, raw, HEADING_SMOOTHING)
           if (shownHeading !== null && angleDiff(shownHeading, smoothHeading) < MIN_HEADING_CHANGE) return
           shownHeading = Math.round(smoothHeading)
-          setState((s) => (s.status === 'ready' ? { ...s, heading: shownHeading } : s))
+          if (!cancelled) setState((s) => (s.status === 'ready' ? { ...s, heading: shownHeading } : s))
         })
       } catch {
-        // No compass (e.g. emulator) — the radar just stays north-up.
+        // No compass (e.g. emulator): the radar just stays north-up.
       }
     })().catch((e: unknown) => {
-      if (!cancelled) setState({ status: 'error', message: e instanceof Error ? e.message : String(e) })
+      if (!cancelled) setState({ message: e instanceof Error ? e.message : String(e), status: 'error' })
     })
 
     return () => {

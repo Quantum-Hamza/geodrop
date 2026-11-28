@@ -104,7 +104,7 @@ export function DropsUiRadar({
           <Circle cx={c} cy={c} fill={G.bg} r={dial} stroke={G.border} strokeWidth={1} />
           <Circle cx={c} cy={c} fill="url(#face)" r={face} stroke={G.border} strokeWidth={1} />
 
-          <SvgG origin={`${c}, ${c}`} rotation={rotation}>
+          <SvgG transform={`rotate(${rotation} ${c} ${c})`}>
             {ticks.map((deg) => {
               const major = deg % 30 === 0
               const rad = (deg * Math.PI) / 180
@@ -133,8 +133,7 @@ export function DropsUiRadar({
                   fontFamily={F.semibold}
                   fontSize={11}
                   key={label}
-                  origin={`${x}, ${y}`}
-                  rotation={-rotation}
+                  transform={`rotate(${-rotation} ${x} ${y})`}
                   textAnchor="middle"
                   x={x}
                   y={y + 4}
@@ -168,7 +167,7 @@ export function DropsUiRadar({
 
           <Circle cx={c} cy={c} fill={G.bg} r={8} />
           <Circle cx={c} cy={c} fill={G.accent} r={5} />
-          <SvgG origin={`${c}, ${c}`} rotation={rotation}>
+          <SvgG transform={`rotate(${rotation} ${c} ${c})`}>
             {visible.map((d) => {
               const dist = Math.min(d.distance / range, 1) * (face - 18)
               const rad = (d.bearing * Math.PI) / 180
@@ -180,14 +179,19 @@ export function DropsUiRadar({
                   <Circle cx={x} cy={y} fill={tint} fillOpacity={0.12} r={21} />
                   <Circle cx={x} cy={y} fill={G.bg} r={15} stroke={tint} strokeWidth={d.inRange ? 2 : 1.25} />
                   {/* Counter-rotate the emoji so it stays upright as the radar turns. */}
-                  <SvgText fontSize={15} origin={`${x}, ${y}`} rotation={-rotation} textAnchor="middle" x={x} y={y + 5}>
+                  <SvgText
+                    fontSize={15}
+                    transform={`rotate(${-rotation} ${x} ${y})`}
+                    textAnchor="middle"
+                    x={x}
+                    y={y + 5}
+                  >
                     {dropEmoji(d.emoji)}
                   </SvgText>
                 </SvgG>
               )
             })}
           </SvgG>
-
         </Svg>
 
         {/* Pulse around you */}
