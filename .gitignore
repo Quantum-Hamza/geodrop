@@ -44,3 +44,4 @@ app-example
 build.log
 metro.log
 emulator.log
+build-release.log

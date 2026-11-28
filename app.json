@@ -2,13 +2,14 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B0D10",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "package": "com.geodrop.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 1
     },
     "experiments": {
       "reactCompiler": true,
@@ -32,11 +33,9 @@
       [
         "expo-splash-screen",
         {
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#0B0D10",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
         }
       ],
       "expo-status-bar",
@@ -53,14 +52,17 @@
           "cameraPermission": "Geodrop uses the camera to take a proof photo when you claim a drop.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "./plugins/with-dapp-store-signing"
     ],
     "scheme": "geodrop",
     "slug": "geodrop",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"
-    }
+    },
+    "version": "1.0.0",
+    "backgroundColor": "#0B0D10"
   }
 }
