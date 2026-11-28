@@ -3,7 +3,11 @@ import '../global.css'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { G } from '@/features/drops/ui/drop-theme'
+import { setTheme } from '@/features/shell/data-access/use-theme'
+
+// Geodrop is designed dark-first (night-time treasure hunt).
+setTheme('dark')
 
 export const unstable_settings = { initialRouteName: 'radar' }
 
@@ -16,19 +20,18 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
+        sceneStyle: { backgroundColor: G.bg },
+        tabBarActiveTintColor: G.gold,
         tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
+        tabBarInactiveTintColor: G.textMuted,
         tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
+          backgroundColor: G.bg,
+          borderTopColor: G.border,
         },
       }}
     >

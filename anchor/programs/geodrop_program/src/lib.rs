@@ -15,20 +15,8 @@ declare_id!("5K7BZufF5rMBwrjM33UQ81KTrv9MD4nbxac7wzMJpuvQ");
 pub mod geodrop_program {
     use super::*;
 
-    #[allow(clippy::too_many_arguments)]
-    pub fn create_drop(
-        ctx: Context<CreateDrop>,
-        id: u64,
-        title: String,
-        lat_e6: i32,
-        lng_e6: i32,
-        radius_m: u16,
-        amount_per_claim: u64,
-        max_claims: u16,
-    ) -> Result<()> {
-        instructions::create_drop::handle_create_drop(
-            ctx, id, title, lat_e6, lng_e6, radius_m, amount_per_claim, max_claims,
-        )
+    pub fn create_drop(ctx: Context<CreateDrop>, args: CreateDropArgs) -> Result<()> {
+        instructions::create_drop::handle_create_drop(ctx, args)
     }
 
     pub fn claim_drop(

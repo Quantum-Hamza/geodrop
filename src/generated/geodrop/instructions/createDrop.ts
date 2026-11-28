@@ -6,9 +6,8 @@
  * @see https://github.com/codama-idl/codama
  */
 
-import { addDecoderSizePrefix, addEncoderSizePrefix, combineCodec, fixDecoderSize, fixEncoderSize, getBytesDecoder, getBytesEncoder, getI32Decoder, getI32Encoder, getStructDecoder, getStructEncoder, getU16Decoder, getU16Encoder, getU32Decoder, getU32Encoder, getU64Decoder, getU64Encoder, getUtf8Decoder, getUtf8Encoder, SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, SolanaError, transformEncoder, type AccountMeta, type AccountSignerMeta, type Address, type Codec, type Decoder, type Encoder, type Instruction, type InstructionWithAccounts, type InstructionWithData, type ReadonlyAccount, type ReadonlyUint8Array, type WritableAccount, type WritableSignerAccount } from '@solana/kit';
-import { getAccountMetaFactory, getAddressFromResolvedInstructionAccount, getNonNullResolvedInstructionInput, type InstructionAccountInput, type InstructionAccountInputAddress, type InstructionSignerInput, type ResolvedInstructionAccount, type ResolvedInstructionAccountMeta } from '@solana/program-client-core';
-import { findDropPda } from '../pdas';
+import { addDecoderSizePrefix, addEncoderSizePrefix, combineCodec, fixDecoderSize, fixEncoderSize, getBytesDecoder, getBytesEncoder, getI32Decoder, getI32Encoder, getStructDecoder, getStructEncoder, getU16Decoder, getU16Encoder, getU32Decoder, getU32Encoder, getU64Decoder, getU64Encoder, getU8Decoder, getU8Encoder, getUtf8Decoder, getUtf8Encoder, SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, SolanaError, transformEncoder, type AccountMeta, type AccountSignerMeta, type Address, type Codec, type Decoder, type Encoder, type Instruction, type InstructionWithAccounts, type InstructionWithData, type ReadonlyAccount, type ReadonlyUint8Array, type WritableAccount, type WritableSignerAccount } from '@solana/kit';
+import { getAccountMetaFactory, type InstructionAccountInput, type InstructionAccountInputAddress, type InstructionSignerInput, type ResolvedInstructionAccount, type ResolvedInstructionAccountMeta } from '@solana/program-client-core';
 import { GEODROP_PROGRAM_PROGRAM_ADDRESS } from '../programs';
 
 export const CREATE_DROP_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([157, 142, 145, 247, 92, 73, 59, 48]);
@@ -18,61 +17,20 @@ export function getCreateDropDiscriminatorBytes(): ReadonlyUint8Array { return f
 export type CreateDropInstruction<TProgram extends string = typeof GEODROP_PROGRAM_PROGRAM_ADDRESS, TAccountCreator extends string | AccountMeta<string> = string, TAccountDrop extends string | AccountMeta<string> = string, TAccountSystemProgram extends string | AccountMeta<string> = "11111111111111111111111111111111", TRemainingAccounts extends readonly AccountMeta<string>[] = []> =
 Instruction<TProgram> & InstructionWithData<ReadonlyUint8Array> & InstructionWithAccounts<[TAccountCreator extends string ? WritableSignerAccount<TAccountCreator> & AccountSignerMeta<TAccountCreator> : TAccountCreator, TAccountDrop extends string ? WritableAccount<TAccountDrop> : TAccountDrop, TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram, ...TRemainingAccounts]>;
 
-export type CreateDropInstructionData = { discriminator: ReadonlyUint8Array; id: bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: bigint; maxClaims: number;  };
+export type CreateDropInstructionData = { discriminator: ReadonlyUint8Array; id: bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: bigint; maxClaims: number; emoji: string; color: number; hint: string; rewardMessage: string;  };
 
-export type CreateDropInstructionDataArgs = { id: number | bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: number | bigint; maxClaims: number;  };
+export type CreateDropInstructionDataArgs = { id: number | bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: number | bigint; maxClaims: number; emoji: string; color: number; hint: string; rewardMessage: string;  };
 
 export function getCreateDropInstructionDataEncoder(): Encoder<CreateDropInstructionDataArgs> {
-    return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)], ['id', getU64Encoder()], ['title', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['latE6', getI32Encoder()], ['lngE6', getI32Encoder()], ['radiusM', getU16Encoder()], ['amountPerClaim', getU64Encoder()], ['maxClaims', getU16Encoder()]]), (value) => ({ ...value, discriminator: CREATE_DROP_DISCRIMINATOR }));
+    return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)], ['id', getU64Encoder()], ['title', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['latE6', getI32Encoder()], ['lngE6', getI32Encoder()], ['radiusM', getU16Encoder()], ['amountPerClaim', getU64Encoder()], ['maxClaims', getU16Encoder()], ['emoji', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['color', getU8Encoder()], ['hint', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['rewardMessage', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())]]), (value) => ({ ...value, discriminator: CREATE_DROP_DISCRIMINATOR }));
 }
 
 export function getCreateDropInstructionDataDecoder(): Decoder<CreateDropInstructionData> {
-    return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)], ['id', getU64Decoder()], ['title', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['latE6', getI32Decoder()], ['lngE6', getI32Decoder()], ['radiusM', getU16Decoder()], ['amountPerClaim', getU64Decoder()], ['maxClaims', getU16Decoder()]]);
+    return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)], ['id', getU64Decoder()], ['title', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['latE6', getI32Decoder()], ['lngE6', getI32Decoder()], ['radiusM', getU16Decoder()], ['amountPerClaim', getU64Decoder()], ['maxClaims', getU16Decoder()], ['emoji', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['color', getU8Decoder()], ['hint', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['rewardMessage', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())]]);
 }
 
 export function getCreateDropInstructionDataCodec(): Codec<CreateDropInstructionDataArgs, CreateDropInstructionData> {
     return combineCodec(getCreateDropInstructionDataEncoder(), getCreateDropInstructionDataDecoder());
-}
-
-export type CreateDropAsyncInput<TAccountCreator extends InstructionSignerInput = InstructionSignerInput, TAccountDrop extends InstructionAccountInput = InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput> =  {
-  creator: TAccountCreator;
-drop?: TAccountDrop;
-systemProgram?: TAccountSystemProgram;
-id: CreateDropInstructionDataArgs["id"];
-title: CreateDropInstructionDataArgs["title"];
-latE6: CreateDropInstructionDataArgs["latE6"];
-lngE6: CreateDropInstructionDataArgs["lngE6"];
-radiusM: CreateDropInstructionDataArgs["radiusM"];
-amountPerClaim: CreateDropInstructionDataArgs["amountPerClaim"];
-maxClaims: CreateDropInstructionDataArgs["maxClaims"];
-}
-
-export async function getCreateDropInstructionAsync<TAccountCreator extends InstructionSignerInput, TAccountDrop extends InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput, TProgramAddress extends Address = typeof GEODROP_PROGRAM_PROGRAM_ADDRESS>(input: CreateDropAsyncInput<TAccountCreator, TAccountDrop, TAccountSystemProgram>, config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } } ): Promise<CreateDropInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>, ResolvedInstructionAccountMeta<TAccountDrop, InstructionAccountInputAddress<TAccountDrop>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>> {
-  // Program address.
-const programAddressInput = config?.programAddress ?? GEODROP_PROGRAM_PROGRAM_ADDRESS;
-const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
-
-// Account meta helper.
-const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
-
- // Original accounts.
-const originalAccounts = { creator: { value: input.creator ?? null, isSigner: true, isWritable: true }, drop: { value: input.drop ?? null, isSigner: false, isWritable: true }, systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false } }
-const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
-
-
-// Original args.
-const args = { ...input,  };
-
-
-// Resolve default values.
-if (!accounts.drop.value) {
-accounts.drop.value = await findDropPda({ creator: getAddressFromResolvedInstructionAccount("creator", accounts.creator.value), id: getNonNullResolvedInstructionInput("id", args.id) }, { programAddress });
-}
-if (!accounts.systemProgram.value) {
-accounts.systemProgram.value = "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
-}
-
-return Object.freeze({ accounts: [getAccountMeta("creator", accounts.creator), getAccountMeta("drop", accounts.drop), getAccountMeta("systemProgram", accounts.systemProgram)], data: getCreateDropInstructionDataEncoder().encode(args as CreateDropInstructionDataArgs), programAddress } as CreateDropInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>, ResolvedInstructionAccountMeta<TAccountDrop, InstructionAccountInputAddress<TAccountDrop>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>>);
 }
 
 export type CreateDropInput<TAccountCreator extends InstructionSignerInput = InstructionSignerInput, TAccountDrop extends InstructionAccountInput = InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput> =  {
@@ -86,6 +44,10 @@ lngE6: CreateDropInstructionDataArgs["lngE6"];
 radiusM: CreateDropInstructionDataArgs["radiusM"];
 amountPerClaim: CreateDropInstructionDataArgs["amountPerClaim"];
 maxClaims: CreateDropInstructionDataArgs["maxClaims"];
+emoji: CreateDropInstructionDataArgs["emoji"];
+color: CreateDropInstructionDataArgs["color"];
+hint: CreateDropInstructionDataArgs["hint"];
+rewardMessage: CreateDropInstructionDataArgs["rewardMessage"];
 }
 
 export function getCreateDropInstruction<TAccountCreator extends InstructionSignerInput, TAccountDrop extends InstructionAccountInput, TAccountSystemProgram extends InstructionAccountInput, TProgramAddress extends Address = typeof GEODROP_PROGRAM_PROGRAM_ADDRESS>(input: CreateDropInput<TAccountCreator, TAccountDrop, TAccountSystemProgram>, config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } } ): CreateDropInstruction<TProgramAddress, ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>, ResolvedInstructionAccountMeta<TAccountDrop, InstructionAccountInputAddress<TAccountDrop>>, ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>> {

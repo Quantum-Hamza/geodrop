@@ -5,11 +5,8 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { toE6 } from '@/features/drops/data-access/geo'
 import { sendProgramTransaction } from '@/features/drops/data-access/send-program-tx'
-import {
-  getClaimDropInstructionAsync,
-  getCloseDropInstruction,
-  getCreateDropInstructionAsync,
-} from '@/generated/geodrop'
+import { getClaimDropInstructionAsync, getCloseDropInstruction, getCreateDropInstruction } from '@/generated/geodrop'
+import { findDropAddress } from '@/features/drops/data-access/pda'
 
 export const LAMPORTS_PER_SOL = 1_000_000_000
 
@@ -20,6 +17,10 @@ export type CreateDropInput = {
   radiusM: number
   solPerClaim: number
   maxClaims: number
+  emoji: string
+  color: number
+  hint: string
+  rewardMessage: string
 }
 
 function useProgramTx() {
@@ -39,18 +40,26 @@ export function useCreateDrop() {
         account: wallet.account,
         client,
         getTransactionSigner: wallet.getTransactionSigner,
-        buildInstructions: async (creator) => [
-          await getCreateDropInstructionAsync({
-            amountPerClaim: BigInt(Math.round(input.solPerClaim * LAMPORTS_PER_SOL)),
-            creator,
-            id: BigInt(Date.now()),
-            latE6: toE6(input.latitude),
-            lngE6: toE6(input.longitude),
-            maxClaims: input.maxClaims,
-            radiusM: input.radiusM,
-            title: input.title.trim(),
-          }),
-        ],
+        buildInstructions: async (creator) => {
+          const id = BigInt(Date.now())
+          return [
+            getCreateDropInstruction({
+              amountPerClaim: BigInt(Math.round(input.solPerClaim * LAMPORTS_PER_SOL)),
+              color: input.color,
+              creator,
+              drop: await findDropAddress(creator.address, id),
+              emoji: input.emoji,
+              hint: input.hint.trim(),
+              id,
+              rewardMessage: input.rewardMessage.trim(),
+              latE6: toE6(input.latitude),
+              lngE6: toE6(input.longitude),
+              maxClaims: input.maxClaims,
+              radiusM: input.radiusM,
+              title: input.title.trim(),
+            }),
+          ]
+        },
       })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drops'] }),

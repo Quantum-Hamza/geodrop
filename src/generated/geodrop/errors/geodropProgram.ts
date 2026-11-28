@@ -25,12 +25,20 @@ export const GEODROP_PROGRAM_ERROR__OVERFLOW = 0x1775; // 6005
 export const GEODROP_PROGRAM_ERROR__DROP_EMPTY = 0x1776; // 6006
 /** TooFar: You are too far from the drop */
 export const GEODROP_PROGRAM_ERROR__TOO_FAR = 0x1777; // 6007
+/** EmojiTooLong: Emoji is too long */
+export const GEODROP_PROGRAM_ERROR__EMOJI_TOO_LONG = 0x1778; // 6008
+/** HintTooLong: Hint is too long */
+export const GEODROP_PROGRAM_ERROR__HINT_TOO_LONG = 0x1779; // 6009
+/** MessageTooLong: Reward message is too long */
+export const GEODROP_PROGRAM_ERROR__MESSAGE_TOO_LONG = 0x177a; // 6010
+/** InvalidColor: Unknown color */
+export const GEODROP_PROGRAM_ERROR__INVALID_COLOR = 0x177b; // 6011
 
-export type GeodropProgramError = typeof GEODROP_PROGRAM_ERROR__DROP_EMPTY | typeof GEODROP_PROGRAM_ERROR__INVALID_AMOUNT | typeof GEODROP_PROGRAM_ERROR__INVALID_COORDINATES | typeof GEODROP_PROGRAM_ERROR__INVALID_MAX_CLAIMS | typeof GEODROP_PROGRAM_ERROR__INVALID_RADIUS | typeof GEODROP_PROGRAM_ERROR__OVERFLOW | typeof GEODROP_PROGRAM_ERROR__TITLE_TOO_LONG | typeof GEODROP_PROGRAM_ERROR__TOO_FAR;
+export type GeodropProgramError = typeof GEODROP_PROGRAM_ERROR__DROP_EMPTY | typeof GEODROP_PROGRAM_ERROR__EMOJI_TOO_LONG | typeof GEODROP_PROGRAM_ERROR__HINT_TOO_LONG | typeof GEODROP_PROGRAM_ERROR__INVALID_AMOUNT | typeof GEODROP_PROGRAM_ERROR__INVALID_COLOR | typeof GEODROP_PROGRAM_ERROR__INVALID_COORDINATES | typeof GEODROP_PROGRAM_ERROR__INVALID_MAX_CLAIMS | typeof GEODROP_PROGRAM_ERROR__INVALID_RADIUS | typeof GEODROP_PROGRAM_ERROR__MESSAGE_TOO_LONG | typeof GEODROP_PROGRAM_ERROR__OVERFLOW | typeof GEODROP_PROGRAM_ERROR__TITLE_TOO_LONG | typeof GEODROP_PROGRAM_ERROR__TOO_FAR;
 
 let geodropProgramErrorMessages: Record<GeodropProgramError, string> | undefined;
 if (process.env['NODE_ENV'] !== 'production') {
-  geodropProgramErrorMessages = { [GEODROP_PROGRAM_ERROR__DROP_EMPTY]: `This drop has no claims left`, [GEODROP_PROGRAM_ERROR__INVALID_AMOUNT]: `Amount per claim must be greater than zero`, [GEODROP_PROGRAM_ERROR__INVALID_COORDINATES]: `Coordinates are out of range`, [GEODROP_PROGRAM_ERROR__INVALID_MAX_CLAIMS]: `Claims must be between 1 and 1000`, [GEODROP_PROGRAM_ERROR__INVALID_RADIUS]: `Radius must be between 10 and 1000 meters`, [GEODROP_PROGRAM_ERROR__OVERFLOW]: `Math overflow`, [GEODROP_PROGRAM_ERROR__TITLE_TOO_LONG]: `Title is too long`, [GEODROP_PROGRAM_ERROR__TOO_FAR]: `You are too far from the drop` };
+  geodropProgramErrorMessages = { [GEODROP_PROGRAM_ERROR__DROP_EMPTY]: `This drop has no claims left`, [GEODROP_PROGRAM_ERROR__EMOJI_TOO_LONG]: `Emoji is too long`, [GEODROP_PROGRAM_ERROR__HINT_TOO_LONG]: `Hint is too long`, [GEODROP_PROGRAM_ERROR__INVALID_AMOUNT]: `Amount per claim must be greater than zero`, [GEODROP_PROGRAM_ERROR__INVALID_COLOR]: `Unknown color`, [GEODROP_PROGRAM_ERROR__INVALID_COORDINATES]: `Coordinates are out of range`, [GEODROP_PROGRAM_ERROR__INVALID_MAX_CLAIMS]: `Claims must be between 1 and 1000`, [GEODROP_PROGRAM_ERROR__INVALID_RADIUS]: `Radius must be between 10 and 1000 meters`, [GEODROP_PROGRAM_ERROR__MESSAGE_TOO_LONG]: `Reward message is too long`, [GEODROP_PROGRAM_ERROR__OVERFLOW]: `Math overflow`, [GEODROP_PROGRAM_ERROR__TITLE_TOO_LONG]: `Title is too long`, [GEODROP_PROGRAM_ERROR__TOO_FAR]: `You are too far from the drop` };
 }
 
 export function getGeodropProgramErrorMessage(code: GeodropProgramError): string {

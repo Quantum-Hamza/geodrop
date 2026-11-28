@@ -2,18 +2,16 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
-import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
-import { Input } from 'heroui-native/input'
-import { Spinner } from 'heroui-native/spinner'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
 import { useCreateDrop } from '@/features/drops/data-access/use-drop-mutations'
 import { useLocation } from '@/features/drops/data-access/use-location'
-import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
+import { DROP_COLORS, DROP_EMOJIS, G, utf8Length } from '@/features/drops/ui/drop-theme'
+import { GoldButton } from '@/features/drops/ui/drops-ui-gold-button'
 
 const RADII = [25, 50, 100, 250]
+const LIMITS = { hint: 100, message: 140, title: 32 }
 
 export function DropsFeatureCreate() {
   const router = useRouter()
@@ -21,7 +19,11 @@ export function DropsFeatureCreate() {
   const location = useLocation()
   const create = useCreateDrop()
 
+  const [emoji, setEmoji] = useState<string>(DROP_EMOJIS[0])
+  const [color, setColor] = useState(1)
   const [title, setTitle] = useState('')
+  const [hint, setHint] = useState('')
+  const [message, setMessage] = useState('')
   const [solPerClaim, setSolPerClaim] = useState('0.01')
   const [maxClaims, setMaxClaims] = useState('5')
   const [radius, setRadius] = useState(50)
@@ -30,102 +32,205 @@ export function DropsFeatureCreate() {
   const sol = Number(solPerClaim.replace(',', '.'))
   const claims = Math.floor(Number(maxClaims))
   const total = sol * claims
+  const tooLong =
+    utf8Length(title.trim()) > LIMITS.title ||
+    utf8Length(hint.trim()) > LIMITS.hint ||
+    utf8Length(message.trim()) > LIMITS.message
   const valid =
-    title.trim().length > 0 &&
-    new TextEncoder().encode(title.trim()).length <= 32 &&
-    sol > 0 &&
-    claims >= 1 &&
-    claims <= 1000 &&
-    location.status === 'ready'
+    title.trim().length > 0 && !tooLong && sol > 0 && claims >= 1 && claims <= 1000 && location.status === 'ready'
+  const theme = DROP_COLORS[color]
 
   if (!wallet.account) {
     return (
-      <View className="flex-1 justify-center gap-4 bg-white px-6 dark:bg-black">
-        <Text className="text-center text-neutral-500">Connect a wallet to fund a drop.</Text>
-        <WalletUiConnectButton connect={wallet.connect} size="lg">
-          Connect Wallet
-        </WalletUiConnectButton>
+      <View style={{ backgroundColor: G.bg, flex: 1, gap: 16, justifyContent: 'center', padding: 24 }}>
+        <Text style={{ color: G.textMuted, textAlign: 'center' }}>Connect a wallet to fund a drop.</Text>
+        <GoldButton icon="wallet" label="Connect Wallet" onPress={() => void wallet.connect()} />
       </View>
     )
   }
 
   return (
     <ScrollView
-      className="flex-1 bg-white dark:bg-black"
-      contentContainerClassName="gap-5 px-4 pb-10 pt-2"
+      contentContainerStyle={{ gap: 20, paddingBottom: 48, paddingHorizontal: 16, paddingTop: 8 }}
       keyboardShouldPersistTaps="handled"
+      style={{ backgroundColor: G.bg, flex: 1 }}
     >
-      <Card className="flex-row items-center gap-3 p-4">
-        <Ionicons color="#208AEF" name="location" size={24} />
-        <View className="flex-1">
-          <Card.Title>Dropping at your current spot</Card.Title>
-          <Card.Description>
-            {location.status === 'ready'
-              ? `${location.coords.latitude.toFixed(5)}, ${location.coords.longitude.toFixed(5)} (±${Math.round(location.coords.accuracy ?? 0)} m)`
-              : location.status === 'denied'
-                ? 'Location permission denied'
-                : 'Finding your position…'}
-          </Card.Description>
-        </View>
-        {location.status === 'loading' ? <Spinner size="sm" /> : null}
-      </Card>
-
-      <Field label="Name (shown to hunters)">
-        <Input maxLength={32} onChangeText={setTitle} placeholder="Coffee on me ☕" value={title} />
-      </Field>
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Field label="SOL per claim">
-            <Input keyboardType="decimal-pad" onChangeText={setSolPerClaim} value={solPerClaim} />
-          </Field>
-        </View>
-        <View className="flex-1">
-          <Field label="Number of claims">
-            <Input keyboardType="number-pad" onChangeText={setMaxClaims} value={maxClaims} />
-          </Field>
-        </View>
+      {/* Live preview */}
+      <View
+        style={{
+          alignItems: 'center',
+          backgroundColor: theme.soft,
+          borderColor: theme.main,
+          borderRadius: 24,
+          borderWidth: 2,
+          gap: 4,
+          padding: 20,
+        }}
+      >
+        <Text style={{ color: theme.main, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 }}>
+          HOW HUNTERS WILL SEE IT
+        </Text>
+        <Text style={{ fontSize: 56 }}>{emoji}</Text>
+        <Text style={{ color: G.text, fontSize: 22, fontWeight: '900', textAlign: 'center' }}>
+          {title.trim() || 'Name your drop'}
+        </Text>
+        <Text style={{ color: theme.main, fontSize: 20, fontWeight: '800' }}>{Number.isFinite(sol) ? sol : 0} SOL</Text>
+        {hint.trim() ? (
+          <Text style={{ color: G.textMuted, fontStyle: 'italic', textAlign: 'center' }}>“{hint.trim()}”</Text>
+        ) : null}
       </View>
-      <Field label="Claim radius">
-        <View className="flex-row gap-2">
-          {RADII.map((r) => (
+
+      <Section title="Pick an icon">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {DROP_EMOJIS.map((e) => (
             <Pressable
-              accessibilityState={{ selected: radius === r }}
-              className={`flex-1 items-center rounded-xl border py-3 ${radius === r ? 'border-blue-500 bg-blue-500' : 'border-neutral-300 dark:border-neutral-700'}`}
-              key={r}
-              onPress={() => setRadius(r)}
+              accessibilityLabel={`Icon ${e}`}
+              accessibilityState={{ selected: emoji === e }}
+              key={e}
+              onPress={() => setEmoji(e)}
+              style={{
+                alignItems: 'center',
+                backgroundColor: emoji === e ? theme.soft : G.surface,
+                borderColor: emoji === e ? theme.main : G.border,
+                borderRadius: 14,
+                borderWidth: emoji === e ? 2 : 1,
+                height: 46,
+                justifyContent: 'center',
+                width: 46,
+              }}
             >
-              <Text className={radius === r ? 'font-bold text-white' : 'text-neutral-700 dark:text-neutral-300'}>
-                {r} m
-              </Text>
+              <Text style={{ fontSize: 22 }}>{e}</Text>
             </Pressable>
           ))}
         </View>
-      </Field>
+      </Section>
 
-      <View className="rounded-2xl bg-neutral-100 p-4 dark:bg-neutral-900">
-        <Text className="text-neutral-500">You lock up</Text>
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+      <Section title="Pick a color">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {DROP_COLORS.map((c, i) => (
+            <Pressable
+              accessibilityLabel={c.name}
+              accessibilityState={{ selected: color === i }}
+              key={c.name}
+              onPress={() => setColor(i)}
+              style={{
+                alignItems: 'center',
+                backgroundColor: c.main,
+                borderColor: color === i ? G.text : 'transparent',
+                borderRadius: 20,
+                borderWidth: 3,
+                height: 40,
+                justifyContent: 'center',
+                width: 40,
+              }}
+            >
+              {color === i ? <Ionicons color={G.bg} name="checkmark" size={20} /> : null}
+            </Pressable>
+          ))}
+        </View>
+      </Section>
+
+      <Field
+        label="Name"
+        limit={LIMITS.title}
+        onChangeText={setTitle}
+        placeholder="Coffee on me ☕"
+        value={title}
+      />
+      <Field
+        label="Hint (shown before claiming)"
+        limit={LIMITS.hint}
+        multiline
+        onChangeText={setHint}
+        placeholder="Look for the red bench by the fountain"
+        value={hint}
+      />
+      <Field
+        label="Reward message (shown after claiming)"
+        limit={LIMITS.message}
+        multiline
+        note="Revealed in the app after a claim. It's stored on Solana, so it's publicly readable: don't put real secrets here."
+        onChangeText={setMessage}
+        placeholder="You found it! Show this at the counter for a free cookie 🍪"
+        value={message}
+      />
+
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Field keyboardType="decimal-pad" label="SOL per hunter" onChangeText={setSolPerClaim} value={solPerClaim} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Field keyboardType="number-pad" label="Number of hunters" onChangeText={setMaxClaims} value={maxClaims} />
+        </View>
+      </View>
+
+      <Section title="Claim radius">
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {RADII.map((r) => (
+            <Pressable
+              accessibilityState={{ selected: radius === r }}
+              key={r}
+              onPress={() => setRadius(r)}
+              style={{
+                alignItems: 'center',
+                backgroundColor: radius === r ? G.gold : G.surface,
+                borderColor: radius === r ? G.gold : G.border,
+                borderRadius: 14,
+                borderWidth: 1,
+                flex: 1,
+                paddingVertical: 12,
+              }}
+            >
+              <Text style={{ color: radius === r ? G.bg : G.text, fontWeight: radius === r ? '800' : '500' }}>{r} m</Text>
+            </Pressable>
+          ))}
+        </View>
+      </Section>
+
+      <View style={{ backgroundColor: G.surface, borderColor: G.border, borderRadius: 20, borderWidth: 1, gap: 4, padding: 16 }}>
+        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
+          <Ionicons color={G.green} name="location" size={16} />
+          <Text style={{ color: G.textMuted, flex: 1 }}>
+            {location.status === 'ready'
+              ? `Hidden right where you stand (±${Math.round(location.coords.accuracy ?? 0)} m)`
+              : location.status === 'denied'
+                ? 'Location permission denied'
+                : 'Finding your position…'}
+          </Text>
+          {location.status === 'loading' ? <ActivityIndicator color={G.gold} size="small" /> : null}
+        </View>
+        <Text style={{ color: G.textMuted, marginTop: 6 }}>You lock up</Text>
+        <Text style={{ color: G.gold, fontSize: 28, fontWeight: '900' }}>
           {Number.isFinite(total) ? +total.toFixed(9) : 0} SOL
         </Text>
-        <Text className="text-xs text-neutral-500">
-          Plus a small refundable deposit for the drop's account. Close the drop any time to get unclaimed SOL back.
+        <Text style={{ color: G.textMuted, fontSize: 12 }}>
+          Plus a small refundable account deposit. Close the drop any time to get unclaimed SOL back.
         </Text>
       </View>
 
-      {error ? <Text className="text-red-500">{error}</Text> : null}
+      {error ? (
+        <View style={{ backgroundColor: '#2A0A0A', borderColor: G.danger, borderRadius: 16, borderWidth: 1, padding: 14 }}>
+          <Text style={{ color: '#FECACA' }}>{error}</Text>
+        </View>
+      ) : null}
 
-      <Button
-        isDisabled={!valid || create.isPending}
-        size="lg"
+      <GoldButton
+        disabled={!valid || create.isPending}
+        icon="sparkles"
+        label={create.isPending ? 'Waiting for wallet…' : 'Hide this drop'}
         onPress={async () => {
           if (location.status !== 'ready') return
           setError(null)
           try {
             await create.mutateAsync({
+              color,
+              emoji,
+              hint,
               latitude: location.coords.latitude,
               longitude: location.coords.longitude,
               maxClaims: claims,
               radiusM: radius,
+              rewardMessage: message,
               solPerClaim: sol,
               title,
             })
@@ -135,18 +240,72 @@ export function DropsFeatureCreate() {
             setError(e instanceof Error ? e.message : String(e))
           }
         }}
-      >
-        {create.isPending ? 'Waiting for wallet…' : 'Create drop'}
-      </Button>
+      />
     </ScrollView>
   )
 }
 
-function Field({ children, label }: { children: React.ReactNode; label: string }) {
+function Section({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <View className="gap-2">
-      <Text className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{label}</Text>
+    <View style={{ gap: 10 }}>
+      <Text style={{ color: G.text, fontSize: 15, fontWeight: '700' }}>{title}</Text>
       {children}
+    </View>
+  )
+}
+
+function Field({
+  keyboardType,
+  label,
+  limit,
+  multiline,
+  note,
+  onChangeText,
+  placeholder,
+  value,
+}: {
+  keyboardType?: 'decimal-pad' | 'number-pad'
+  label: string
+  limit?: number
+  multiline?: boolean
+  note?: string
+  onChangeText(v: string): void
+  placeholder?: string
+  value: string
+}) {
+  const used = utf8Length(value.trim())
+  const over = limit !== undefined && used > limit
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ color: G.text, fontSize: 15, fontWeight: '700' }}>{label}</Text>
+        {limit !== undefined ? (
+          <Text style={{ color: over ? G.danger : G.textMuted, fontSize: 12 }}>
+            {used}/{limit}
+          </Text>
+        ) : null}
+      </View>
+      <TextInput
+        keyboardType={keyboardType}
+        multiline={multiline}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#4B6B5C"
+        style={{
+          backgroundColor: G.surface,
+          borderColor: over ? G.danger : G.border,
+          borderRadius: 14,
+          borderWidth: 1,
+          color: G.text,
+          fontSize: 16,
+          minHeight: multiline ? 72 : undefined,
+          paddingHorizontal: 14,
+          paddingVertical: 12,
+          textAlignVertical: multiline ? 'top' : 'center',
+        }}
+        value={value}
+      />
+      {note ? <Text style={{ color: G.textMuted, fontSize: 12 }}>{note}</Text> : null}
     </View>
   )
 }

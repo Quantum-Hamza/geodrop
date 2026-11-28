@@ -5,19 +5,19 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as Crypto from 'expo-crypto'
 import * as Haptics from 'expo-haptics'
-import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
-import { Spinner } from 'heroui-native/spinner'
 import { useRef, useState } from 'react'
-import { Image, Linking, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View } from 'react-native'
 
-import { distanceMeters, formatDistance, fromE6 } from '@/features/drops/data-access/geo'
+import { DropsFeatureCelebration } from '@/features/drops/drops-feature-celebration'
+import { GoldButton } from '@/features/drops/ui/drops-ui-gold-button'
+import { bearingDegrees, distanceMeters, formatDistance, fromE6 } from '@/features/drops/data-access/geo'
 import { useClaimDrop, useCloseDrop } from '@/features/drops/data-access/use-drop-mutations'
 import { useDrops, useMyClaim } from '@/features/drops/data-access/use-drops'
 import { useLocation } from '@/features/drops/data-access/use-location'
+import { compassPoint, dropColor, dropEmoji, G } from '@/features/drops/ui/drop-theme'
+import { ClaimsBar } from '@/features/drops/ui/drops-ui-radar'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
-import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
 type Photo = { uri: string; hash: Uint8Array }
@@ -33,25 +33,44 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
 
   const [camera, setCamera] = useState(false)
   const [photo, setPhoto] = useState<Photo | null>(null)
-  const [signature, setSignature] = useState<string | null>(null)
+  const [celebrate, setCelebrate] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   if (!drop) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-black">
-        {drops.isLoading ? <Spinner /> : <Text className="text-neutral-500">Drop not found (it may be closed).</Text>}
+      <View style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, justifyContent: 'center' }}>
+        {drops.isLoading ? (
+          <ActivityIndicator color={G.gold} />
+        ) : (
+          <Text style={{ color: G.textMuted }}>This drop is gone (its creator closed it).</Text>
+        )}
       </View>
     )
   }
 
+  const color = dropColor(drop.color)
   const at = { latitude: fromE6(drop.latE6), longitude: fromE6(drop.lngE6) }
   const me = location.status === 'ready' ? location.coords : null
   const distance = me ? distanceMeters(me, at) : null
+  const bearing = me ? bearingDegrees(me, at) : null
   const inRange = distance !== null && distance <= drop.radiusM
   const empty = drop.claimed >= drop.maxClaims
   const sol = Number(drop.amountPerClaim) / 1e9
   const isCreator = wallet.account?.address === drop.creator
   const alreadyClaimed = !!myClaim.data
+
+  if (celebrate) {
+    return (
+      <DropsFeatureCelebration
+        emoji={dropEmoji(drop.emoji)}
+        message={drop.rewardMessage}
+        onDone={() => setCelebrate(null)}
+        signature={celebrate}
+        sol={sol}
+        title={drop.title}
+      />
+    )
+  }
 
   if (camera) {
     return (
@@ -75,8 +94,9 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
         longitude: me.longitude,
         photoHash: photo.hash,
       })
-      setSignature(sig)
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined)
+      setPhoto(null)
+      setCelebrate(sig)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => undefined)
@@ -84,106 +104,150 @@ export function DropsFeatureDetail({ address }: { address: Address }) {
   }
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 pb-10 pt-2">
-      <Card className="gap-2 p-5">
-        <Card.Title className="text-2xl font-bold">{drop.title || 'Untitled drop'}</Card.Title>
-        <Text className="text-3xl font-extrabold text-green-500">{sol} SOL</Text>
-        <Card.Description>
-          per claim · {drop.maxClaims - drop.claimed} of {drop.maxClaims} left · {drop.radiusM} m radius
-        </Card.Description>
+    <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 48 }} style={{ backgroundColor: G.bg, flex: 1 }}>
+      {/* Banner */}
+      <View
+        style={{
+          alignItems: 'center',
+          backgroundColor: color.soft,
+          borderBottomColor: color.main,
+          borderBottomWidth: 3,
+          gap: 6,
+          paddingBottom: 24,
+          paddingHorizontal: 20,
+          paddingTop: 20,
+        }}
+      >
+        <Text style={{ fontSize: 72 }}>{dropEmoji(drop.emoji)}</Text>
+        <Text style={{ color: G.text, fontSize: 26, fontWeight: '900', textAlign: 'center' }}>
+          {drop.title || 'Untitled drop'}
+        </Text>
+        <Text style={{ color: color.main, fontSize: 32, fontWeight: '900' }}>{sol} SOL</Text>
+        <Text style={{ color: G.textMuted }}>for each hunter who finds it</Text>
         <DropCreator creator={drop.creator} />
-      </Card>
-
-      <View className="items-center gap-1 rounded-2xl bg-neutral-100 p-5 dark:bg-neutral-900">
-        <Text className="text-sm text-neutral-500">You are</Text>
-        <Text
-          className={`text-4xl font-extrabold ${inRange ? 'text-yellow-500' : 'text-neutral-900 dark:text-neutral-50'}`}
-        >
-          {distance === null ? '…' : inRange ? 'Here!' : formatDistance(distance)}
-        </Text>
-        <Text className="text-sm text-neutral-500">
-          {inRange ? 'You are inside the drop zone' : `Get within ${drop.radiusM} m to claim`}
-        </Text>
       </View>
 
-      <Button
-        variant="outline"
-        onPress={() =>
-          Linking.openURL(`geo:${at.latitude},${at.longitude}?q=${at.latitude},${at.longitude}(${encodeURIComponent(drop.title || 'Geodrop')})`)
-        }
-      >
-        <View className="flex-row items-center gap-2">
-          <Ionicons color="#208AEF" name="navigate-outline" size={18} />
-          <Button.Label>Directions</Button.Label>
-        </View>
-      </Button>
+      <View style={{ gap: 16, paddingHorizontal: 16 }}>
+        {drop.hint ? (
+          <Panel>
+            <Label icon="bulb-outline" text="HINT" />
+            <Text style={{ color: G.text, fontSize: 17, fontStyle: 'italic', lineHeight: 24 }}>“{drop.hint}”</Text>
+          </Panel>
+        ) : null}
 
-      {signature ? (
-        <Card className="items-center gap-2 p-6">
-          <Ionicons color="#22C55E" name="checkmark-circle" size={56} />
-          <Card.Title className="text-xl font-bold">Claimed {sol} SOL!</Card.Title>
-          <Card.Description className="text-center">Your proof photo's fingerprint is now on-chain.</Card.Description>
-          <Button
-            variant="ghost"
-            onPress={() => Linking.openURL(`https://explorer.solana.com/tx/${signature}?cluster=devnet`)}
-          >
-            View transaction
-          </Button>
-        </Card>
-      ) : !wallet.account ? (
-        <WalletUiConnectButton connect={wallet.connect} size="lg">
-          Connect wallet to claim
-        </WalletUiConnectButton>
-      ) : alreadyClaimed ? (
-        <Notice icon="checkmark-done" text="You already claimed this drop." />
-      ) : empty ? (
-        <Notice icon="close-circle-outline" text="This drop is empty: every claim has been taken." />
-      ) : (
-        <View className="gap-3">
-          {photo ? (
-            <View className="items-center gap-2">
-              <Image className="h-48 w-full rounded-2xl" resizeMode="cover" source={{ uri: photo.uri }} />
-              <Button size="sm" variant="ghost" onPress={() => setCamera(true)}>
-                Retake photo
-              </Button>
-            </View>
-          ) : null}
-          {!photo ? (
-            <Button isDisabled={!inRange} onPress={() => setCamera(true)} size="lg">
-              <View className="flex-row items-center gap-2">
-                <Ionicons color="white" name="camera-outline" size={20} />
-                <Button.Label>{inRange ? 'Take proof photo' : 'Get closer to claim'}</Button.Label>
-              </View>
-            </Button>
-          ) : (
-            <Button isDisabled={!inRange || claim.isPending} onPress={submitClaim} size="lg">
-              {claim.isPending ? 'Waiting for wallet…' : `Claim ${sol} SOL`}
-            </Button>
-          )}
-        </View>
-      )}
-
-      {error ? <Notice danger icon="alert-circle-outline" text={error} /> : null}
-
-      {isCreator ? (
-        <View className="mt-4 gap-2">
-          <Text className="text-sm text-neutral-500">You created this drop.</Text>
-          <Button
-            isDisabled={close.isPending}
-            variant="danger-soft"
-            onPress={async () => {
-              setError(null)
-              try {
-                await close.mutateAsync(address)
-              } catch (e) {
-                setError(e instanceof Error ? e.message : String(e))
-              }
+        {/* Distance */}
+        <Panel style={{ alignItems: 'center', borderColor: inRange ? G.gold : G.border }}>
+          <Text
+            style={{
+              color: inRange ? G.gold : G.text,
+              fontSize: 44,
+              fontWeight: '900',
             }}
           >
-            {close.isPending ? 'Closing…' : 'Close drop and reclaim SOL'}
-          </Button>
-        </View>
-      ) : null}
+            {distance === null ? '…' : inRange ? 'You’re here!' : formatDistance(distance)}
+          </Text>
+          <Text style={{ color: G.textMuted }}>
+            {inRange
+              ? 'Inside the drop zone'
+              : bearing !== null
+                ? `Head ${compassPoint(bearing)} · claim within ${drop.radiusM} m`
+                : `Claim within ${drop.radiusM} m`}
+          </Text>
+          <Pressable
+            onPress={() =>
+              Linking.openURL(
+                `geo:${at.latitude},${at.longitude}?q=${at.latitude},${at.longitude}(${encodeURIComponent(drop.title || 'Geodrop')})`,
+              )
+            }
+            style={{ alignItems: 'center', flexDirection: 'row', gap: 6, marginTop: 8 }}
+          >
+            <Ionicons color={G.green} name="navigate" size={16} />
+            <Text style={{ color: G.green, fontWeight: '700' }}>Directions</Text>
+          </Pressable>
+        </Panel>
+
+        <Panel>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Label icon="people-outline" text="HUNTERS" />
+            <Text style={{ color: G.textMuted }}>
+              {drop.maxClaims - drop.claimed} of {drop.maxClaims} claims left
+            </Text>
+          </View>
+          <ClaimsBar claimed={drop.claimed} color={color.main} max={drop.maxClaims} />
+        </Panel>
+
+        {/* Claim area */}
+        {!wallet.account ? (
+          <GoldButton icon="wallet" label="Connect wallet to claim" onPress={() => void wallet.connect()} />
+        ) : alreadyClaimed ? (
+          <Panel>
+            <Label icon="checkmark-done" text="YOU CLAIMED THIS" />
+            {drop.rewardMessage ? (
+              <Text style={{ color: G.text, fontSize: 16, lineHeight: 22 }}>{drop.rewardMessage}</Text>
+            ) : (
+              <Text style={{ color: G.textMuted }}>Nice find.</Text>
+            )}
+          </Panel>
+        ) : empty ? (
+          <Notice icon="close-circle-outline" text="Too late! Every claim has been taken." />
+        ) : (
+          <View style={{ gap: 12 }}>
+            {photo ? (
+              <View style={{ gap: 8 }}>
+                <Image source={{ uri: photo.uri }} style={{ borderRadius: 20, height: 200, width: '100%' }} />
+                <Pressable onPress={() => setCamera(true)} style={{ alignSelf: 'center', padding: 6 }}>
+                  <Text style={{ color: G.textMuted }}>Retake photo</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            {!photo ? (
+              <GoldButton
+                disabled={!inRange}
+                icon="camera"
+                label={inRange ? 'Snap proof photo' : 'Get closer to claim'}
+                onPress={() => setCamera(true)}
+              />
+            ) : (
+              <GoldButton
+                disabled={!inRange || claim.isPending}
+                icon="sparkles"
+                label={claim.isPending ? 'Waiting for wallet…' : `Claim ${sol} SOL`}
+                onPress={() => void submitClaim()}
+              />
+            )}
+            <Text style={{ color: G.textMuted, fontSize: 12, textAlign: 'center' }}>
+              Your photo stays on your phone. Only its fingerprint (SHA-256) is recorded on Solana.
+            </Text>
+          </View>
+        )}
+
+        {error ? <Notice danger icon="alert-circle" text={error} /> : null}
+
+        {isCreator ? (
+          <Panel>
+            <Label icon="person-circle-outline" text="YOUR DROP" />
+            {drop.rewardMessage ? (
+              <Text style={{ color: G.textMuted }}>Hunters will see: “{drop.rewardMessage}”</Text>
+            ) : null}
+            <Pressable
+              disabled={close.isPending}
+              onPress={async () => {
+                setError(null)
+                try {
+                  await close.mutateAsync(address)
+                } catch (e) {
+                  setError(e instanceof Error ? e.message : String(e))
+                }
+              }}
+              style={{ alignItems: 'center', borderColor: G.danger, borderRadius: 14, borderWidth: 1, padding: 12 }}
+            >
+              <Text style={{ color: G.danger, fontWeight: '700' }}>
+                {close.isPending ? 'Closing…' : 'Close drop and reclaim unclaimed SOL'}
+              </Text>
+            </Pressable>
+          </Panel>
+        ) : null}
+      </View>
     </ScrollView>
   )
 }
@@ -193,14 +257,46 @@ function DropCreator({ creator }: { creator: Address }) {
   const { data: skr } = useGetPrimarySkrDomain(creator)
   const { data: isSeeker } = useHasSeekerGenesisToken(creator)
   return (
-    <View className="flex-row flex-wrap items-center gap-2">
-      <Card.Description>Dropped by {skr ?? ellipsify(creator, 4)}</Card.Description>
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8, marginTop: 6 }}>
+      <Text style={{ color: G.textMuted }}>hidden by {skr ?? ellipsify(creator, 4)}</Text>
       {isSeeker ? (
-        <View className="flex-row items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 dark:bg-green-950">
-          <Ionicons color="#22C55E" name="shield-checkmark" size={12} />
-          <Text className="text-xs font-semibold text-green-700 dark:text-green-300">Seeker</Text>
+        <View
+          style={{
+            alignItems: 'center',
+            backgroundColor: '#052E16',
+            borderRadius: 999,
+            flexDirection: 'row',
+            gap: 4,
+            paddingHorizontal: 8,
+            paddingVertical: 2,
+          }}
+        >
+          <Ionicons color={G.green} name="shield-checkmark" size={12} />
+          <Text style={{ color: G.green, fontSize: 12, fontWeight: '700' }}>Seeker</Text>
         </View>
       ) : null}
+    </View>
+  )
+}
+
+function Panel({ children, style }: { children: React.ReactNode; style?: object }) {
+  return (
+    <View
+      style={[
+        { backgroundColor: G.surface, borderColor: G.border, borderRadius: 20, borderWidth: 1, gap: 10, padding: 16 },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  )
+}
+
+function Label({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
+  return (
+    <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
+      <Ionicons color={G.gold} name={icon} size={14} />
+      <Text style={{ color: G.gold, fontSize: 12, fontWeight: '800', letterSpacing: 1.2 }}>{text}</Text>
     </View>
   )
 }
@@ -208,12 +304,19 @@ function DropCreator({ creator }: { creator: Address }) {
 function Notice({ danger, icon, text }: { danger?: boolean; icon: keyof typeof Ionicons.glyphMap; text: string }) {
   return (
     <View
-      className={`flex-row items-center gap-3 rounded-2xl p-4 ${danger ? 'bg-red-100 dark:bg-red-950' : 'bg-neutral-100 dark:bg-neutral-900'}`}
+      style={{
+        alignItems: 'center',
+        backgroundColor: danger ? '#2A0A0A' : G.surface,
+        borderColor: danger ? G.danger : G.border,
+        borderRadius: 16,
+        borderWidth: 1,
+        flexDirection: 'row',
+        gap: 10,
+        padding: 14,
+      }}
     >
-      <Ionicons color={danger ? '#EF4444' : '#6B7280'} name={icon} size={22} />
-      <Text className={`flex-1 ${danger ? 'text-red-600 dark:text-red-300' : 'text-neutral-700 dark:text-neutral-300'}`}>
-        {text}
-      </Text>
+      <Ionicons color={danger ? G.danger : G.textMuted} name={icon} size={22} />
+      <Text style={{ color: danger ? '#FECACA' : G.text, flex: 1 }}>{text}</Text>
     </View>
   )
 }
@@ -223,31 +326,42 @@ function ProofCamera({ onCancel, onPhoto }: { onCancel(): void; onPhoto(p: Photo
   const ref = useRef<CameraView>(null)
   const [busy, setBusy] = useState(false)
 
-  if (!permission) return <View className="flex-1 bg-black" />
+  if (!permission) return <View style={{ backgroundColor: 'black', flex: 1 }} />
   if (!permission.granted) {
     return (
-      <View className="flex-1 items-center justify-center gap-4 bg-white px-8 dark:bg-black">
-        <Text className="text-center text-neutral-700 dark:text-neutral-300">
-          A proof photo is taken at the spot. Its fingerprint (SHA-256) is stored on-chain with your claim.
+      <View style={{ alignItems: 'center', backgroundColor: G.bg, flex: 1, gap: 16, justifyContent: 'center', padding: 32 }}>
+        <Text style={{ fontSize: 48 }}>📸</Text>
+        <Text style={{ color: G.text, textAlign: 'center' }}>
+          Snap a photo at the spot as proof. Only its fingerprint goes on-chain; the photo stays on your phone.
         </Text>
-        <Button onPress={requestPermission}>Allow camera</Button>
-        <Button variant="ghost" onPress={onCancel}>
-          Cancel
-        </Button>
+        <GoldButton label="Allow camera" onPress={() => void requestPermission()} />
+        <Pressable onPress={onCancel}>
+          <Text style={{ color: G.textMuted }}>Cancel</Text>
+        </Pressable>
       </View>
     )
   }
 
   return (
-    <View className="flex-1 bg-black">
+    <View style={{ backgroundColor: 'black', flex: 1 }}>
       <CameraView facing="back" ref={ref} style={{ flex: 1 }} />
-      <View className="absolute bottom-10 left-0 right-0 flex-row items-center justify-around">
-        <Button variant="ghost" onPress={onCancel}>
-          <Button.Label className="text-white">Cancel</Button.Label>
-        </Button>
-        <Button
-          isDisabled={busy}
-          size="lg"
+      <View
+        style={{
+          alignItems: 'center',
+          bottom: 40,
+          flexDirection: 'row',
+          justifyContent: 'space-around',
+          left: 0,
+          position: 'absolute',
+          right: 0,
+        }}
+      >
+        <Pressable onPress={onCancel} style={{ padding: 16 }}>
+          <Text style={{ color: 'white', fontSize: 16 }}>Cancel</Text>
+        </Pressable>
+        <Pressable
+          accessibilityLabel="Take photo"
+          disabled={busy}
           onPress={async () => {
             if (!ref.current) return
             setBusy(true)
@@ -261,9 +375,20 @@ function ProofCamera({ onCancel, onPhoto }: { onCancel(): void; onPhoto(p: Photo
               setBusy(false)
             }
           }}
+          style={{
+            alignItems: 'center',
+            backgroundColor: busy ? '#666' : 'white',
+            borderColor: G.gold,
+            borderRadius: 40,
+            borderWidth: 5,
+            height: 80,
+            justifyContent: 'center',
+            width: 80,
+          }}
         >
-          {busy ? 'Saving…' : 'Snap'}
-        </Button>
+          {busy ? <ActivityIndicator color={G.bg} /> : null}
+        </Pressable>
+        <View style={{ width: 64 }} />
       </View>
     </View>
   )

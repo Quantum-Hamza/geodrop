@@ -88,6 +88,10 @@ const PROGRAM_ERRORS: Record<number, string> = {
   6005: 'The numbers are too large.',
   6006: 'This drop is empty: every claim has been taken.',
   6007: "You're too far from the drop. Get closer and try again.",
+  6008: 'That icon is too long.',
+  6009: 'Hint is too long (max 100 bytes).',
+  6010: 'Reward message is too long (max 140 bytes).',
+  6011: 'Unknown color.',
 }
 
 /** Turn wallet / RPC / program failures into something a person can act on. */

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::MAX_TITLE_LEN;
+use crate::constants::{MAX_EMOJI_LEN, MAX_HINT_LEN, MAX_MESSAGE_LEN, MAX_TITLE_LEN};
 
 /// A pot of SOL locked to a place on the map.
 /// Seeds: ["drop", creator, id (u64 LE)]
@@ -19,6 +19,15 @@ pub struct Drop {
     pub claimed: u16,
     pub created_at: i64,
     pub bump: u8,
+    #[max_len(MAX_EMOJI_LEN)]
+    pub emoji: String,
+    /// Index into the app's color themes.
+    pub color: u8,
+    #[max_len(MAX_HINT_LEN)]
+    pub hint: String,
+    /// Shown in the app after a successful claim. Public on-chain, so not a secret.
+    #[max_len(MAX_MESSAGE_LEN)]
+    pub reward_message: String,
 }
 
 /// Proof that a wallet claimed a drop. Its existence blocks a second claim.

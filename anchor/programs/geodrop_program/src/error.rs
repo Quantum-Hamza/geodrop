@@ -18,4 +18,12 @@ pub enum GeodropError {
     DropEmpty,
     #[msg("You are too far from the drop")]
     TooFar,
+    #[msg("Emoji is too long")]
+    EmojiTooLong,
+    #[msg("Hint is too long")]
+    HintTooLong,
+    #[msg("Reward message is too long")]
+    MessageTooLong,
+    #[msg("Unknown color")]
+    InvalidColor,
 }

@@ -12,18 +12,26 @@ export const DROP_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([56, 174, 8
 
 export function getDropDiscriminatorBytes(): ReadonlyUint8Array { return fixEncoderSize(getBytesEncoder(), 8).encode(DROP_DISCRIMINATOR); }
 
-export type Drop = { discriminator: ReadonlyUint8Array; creator: Address; id: bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: bigint; maxClaims: number; claimed: number; createdAt: bigint; bump: number;  };
+export type Drop = { discriminator: ReadonlyUint8Array; creator: Address; id: bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: bigint; maxClaims: number; claimed: number; createdAt: bigint; bump: number; emoji: string; 
+/** Index into the app's color themes. */
+color: number; hint: string; 
+/** Shown in the app after a successful claim. Public on-chain, so not a secret. */
+rewardMessage: string;  };
 
-export type DropArgs = { creator: Address | HasAddress; id: number | bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: number | bigint; maxClaims: number; claimed: number; createdAt: number | bigint; bump: number;  };
+export type DropArgs = { creator: Address | HasAddress; id: number | bigint; title: string; latE6: number; lngE6: number; radiusM: number; amountPerClaim: number | bigint; maxClaims: number; claimed: number; createdAt: number | bigint; bump: number; emoji: string; 
+/** Index into the app's color themes. */
+color: number; hint: string; 
+/** Shown in the app after a successful claim. Public on-chain, so not a secret. */
+rewardMessage: string;  };
 
 /** Gets the encoder for {@link DropArgs} account data. */
 export function getDropEncoder(): Encoder<DropArgs> {
-    return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)], ['creator', getAddressEncoder()], ['id', getU64Encoder()], ['title', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['latE6', getI32Encoder()], ['lngE6', getI32Encoder()], ['radiusM', getU16Encoder()], ['amountPerClaim', getU64Encoder()], ['maxClaims', getU16Encoder()], ['claimed', getU16Encoder()], ['createdAt', getI64Encoder()], ['bump', getU8Encoder()]]), (value) => ({ ...value, discriminator: DROP_DISCRIMINATOR }));
+    return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)], ['creator', getAddressEncoder()], ['id', getU64Encoder()], ['title', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['latE6', getI32Encoder()], ['lngE6', getI32Encoder()], ['radiusM', getU16Encoder()], ['amountPerClaim', getU64Encoder()], ['maxClaims', getU16Encoder()], ['claimed', getU16Encoder()], ['createdAt', getI64Encoder()], ['bump', getU8Encoder()], ['emoji', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['color', getU8Encoder()], ['hint', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())], ['rewardMessage', addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())]]), (value) => ({ ...value, discriminator: DROP_DISCRIMINATOR }));
 }
 
 /** Gets the decoder for {@link Drop} account data. */
 export function getDropDecoder(): Decoder<Drop> {
-    return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)], ['creator', getAddressDecoder()], ['id', getU64Decoder()], ['title', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['latE6', getI32Decoder()], ['lngE6', getI32Decoder()], ['radiusM', getU16Decoder()], ['amountPerClaim', getU64Decoder()], ['maxClaims', getU16Decoder()], ['claimed', getU16Decoder()], ['createdAt', getI64Decoder()], ['bump', getU8Decoder()]]);
+    return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)], ['creator', getAddressDecoder()], ['id', getU64Decoder()], ['title', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['latE6', getI32Decoder()], ['lngE6', getI32Decoder()], ['radiusM', getU16Decoder()], ['amountPerClaim', getU64Decoder()], ['maxClaims', getU16Decoder()], ['claimed', getU16Decoder()], ['createdAt', getI64Decoder()], ['bump', getU8Decoder()], ['emoji', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['color', getU8Decoder()], ['hint', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())], ['rewardMessage', addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())]]);
 }
 
 /** Gets the codec for {@link Drop} account data. */

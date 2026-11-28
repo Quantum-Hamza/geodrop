@@ -11,9 +11,11 @@ import { getTransferSolInstruction } from '@solana-program/system'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import geodropCjs from '../src/generated/geodrop/index.ts'
+import pdaCjs from '../src/features/drops/data-access/pda.ts'
 
 // The generated client is TS compiled as CJS by tsx; grab its exports off the default.
-const { fetchDrop, findClaimPda, findDropPda, getClaimDropInstructionAsync, getCloseDropInstruction, getCreateDropInstructionAsync } =
+const { findDropAddress } = pdaCjs as unknown as typeof import('../src/features/drops/data-access/pda.ts')
+const { fetchDrop, findClaimPda, getClaimDropInstructionAsync, getCloseDropInstruction, getCreateDropInstruction } =
   geodropCjs as unknown as typeof import('../src/generated/geodrop/index.ts')
 
 const rpc = createSolanaRpc('https://api.devnet.solana.com')
@@ -49,15 +51,16 @@ const creator = await createKeyPairSignerFromBytes(
 )
 const claimer = await generateKeyPairSigner()
 const id = BigInt(Date.now())
-const [drop] = await findDropPda({ creator: creator.address, id })
+const drop = await findDropAddress(creator.address, id)
 // Puerta del Sol, Madrid
 const lat = 40_416_775
 const lng = -3_703_790
 
 console.log('create:', await send(creator, [
-  await getCreateDropInstructionAsync({
-    creator, id, title: 'Smoke test', latE6: lat, lngE6: lng, radiusM: 50,
-    amountPerClaim: 10_000_000n, maxClaims: 2,
+  getCreateDropInstruction({
+    creator, drop,
+    id, title: 'Smoke test', latE6: lat, lngE6: lng, radiusM: 50, amountPerClaim: 10_000_000n, maxClaims: 2,
+    emoji: '🧪', color: 3, hint: 'By the bear statue', rewardMessage: 'Smoke test passed!',
   }),
   // fund the throwaway claimer so it can pay fees + claim rent
   getTransferSolInstruction({ source: creator, destination: claimer.address, amount: lamports(20_000_000n) }),
@@ -76,7 +79,7 @@ await expectFail('second claim by same wallet', () =>
     .then((ix) => send(claimer, [ix])))
 
 const d = await fetchDrop(rpc, drop)
-console.log(`drop state: claimed ${d.data.claimed}/${d.data.maxClaims}`)
+console.log(`drop state: claimed ${d.data.claimed}/${d.data.maxClaims} ${d.data.emoji} color=${d.data.color} hint="${d.data.hint}" msg="${d.data.rewardMessage}"`)
 const [claimPda] = await findClaimPda({ drop, claimer: claimer.address })
 console.log('claim record:', claimPda)
 

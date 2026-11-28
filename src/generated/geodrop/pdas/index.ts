@@ -7,4 +7,3 @@
  */
 
 export * from './claim';
-export * from './drop';
